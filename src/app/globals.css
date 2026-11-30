@@ -677,7 +677,9 @@ html[data-cookie-banner='1'] body {
   .theme-light main .bg-green-600.text-white,
   .theme-light main .bg-blue-500 .text-white,
   .theme-light main .bg-blue-600 .text-white,
-  .theme-light main .bg-red-500 .text-white {
+  .theme-light main .bg-red-500 .text-white,
+  .theme-light main .btn-brand-blue.text-white,
+  .theme-light main .keep-light-on-dark.text-white {
     color: #ffffff !important;
   }
 

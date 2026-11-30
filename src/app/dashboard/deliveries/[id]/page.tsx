@@ -98,7 +98,7 @@ function MetaItem({ label, children }: { label: string; children: ReactNode }) {
       <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         {label}
       </div>
-      <div className="mt-1 text-sm font-semibold text-slate-900 truncate">{children}</div>
+      <div className="mt-1 text-sm font-semibold text-slate-900 break-words">{children}</div>
     </div>
   );
 }
@@ -109,17 +109,18 @@ function SignatureBlock({ encoded, label }: { encoded?: string; label: string })
   const svg = signatureEncodedToSvgHtml(raw, { width: 280, height: 96 });
   if (!svg) return null;
   return (
-    <figure className="space-y-1.5 pt-2">
-      <figcaption className="text-xs text-slate-500">{label}</figcaption>
+    <figure className="space-y-1.5">
       <div
-        className="overflow-hidden rounded-lg border border-slate-200 bg-white p-2"
+        className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-3 [&_svg]:max-h-full [&_svg]:max-w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
+      <figcaption className="text-xs font-medium text-slate-500">{label}</figcaption>
     </figure>
   );
 }
 
 function PlaceCard({
+  step,
   label,
   hospital,
   postcode,
@@ -128,6 +129,7 @@ function PlaceCard({
   mapsLocked,
   arrived,
 }: {
+  step: number;
   label: string;
   hospital: string;
   postcode: string;
@@ -138,46 +140,61 @@ function PlaceCard({
 }) {
   const gps = formatGps(arrived);
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-3 min-h-[180px]">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        {label}
-      </div>
-      <div className="flex-1 space-y-1">
-        <div className="text-base font-semibold text-slate-900 leading-snug">
-          {hospital || '—'}
+    <div className="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col overflow-hidden">
+      <div className="p-5 flex-1 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-[11px] font-bold text-blue-700 border border-blue-200">
+            {step}
+          </span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            {label}
+          </span>
         </div>
-        <div className="text-sm text-slate-600 font-medium tabular-nums">
-          {postcode ? formatUkPostcode(postcode) : '—'}
+
+        <div className="space-y-1">
+          <div className="text-base font-semibold text-slate-900 leading-snug">
+            {hospital || '—'}
+          </div>
+          <div className="text-sm text-slate-600 font-medium tabular-nums">
+            {postcode ? formatUkPostcode(postcode) : '—'}
+          </div>
+          {ward ? (
+            <div className="text-sm text-slate-600">Ward / unit: {ward}</div>
+          ) : null}
         </div>
-        {ward ? (
-          <div className="text-sm text-slate-600">Ward / unit: {ward}</div>
+
+        {mapsHref && !mapsLocked ? (
+          <a
+            href={mapsHref}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-auto pt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 w-fit"
+          >
+            Open in Maps
+            <span aria-hidden>↗</span>
+          </a>
+        ) : mapsLocked ? (
+          <p className="mt-auto pt-1 text-sm text-amber-800">
+            Routing unlocks after collection is confirmed.
+          </p>
         ) : null}
       </div>
-      {mapsHref && !mapsLocked ? (
-        <a
-          href={mapsHref}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
-        >
-          Open in Maps
-          <span aria-hidden>↗</span>
-        </a>
-      ) : mapsLocked ? (
-        <p className="text-sm text-amber-800">
-          Routing unlocks after collection is confirmed.
-        </p>
-      ) : null}
-      {arrived?.at ? (
-        <div className="pt-3 mt-auto border-t border-slate-100 text-xs text-slate-500 space-y-0.5">
-          <div>Arrived {formatEventTime(arrived.at)}</div>
-          <div className="tabular-nums">GPS {gps || 'not recorded'}</div>
-        </div>
-      ) : (
-        <div className="pt-3 mt-auto border-t border-slate-100 text-xs text-slate-400">
-          Arrival not logged yet
-        </div>
-      )}
+
+      <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs">
+        {arrived?.at ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Arrived {formatEventTime(arrived.at)}
+            </span>
+            <span className="text-slate-500 tabular-nums">
+              GPS {gps || 'not recorded'}
+            </span>
+          </div>
+        ) : (
+          <span className="text-slate-400">Arrival not logged yet</span>
+        )}
+      </div>
     </div>
   );
 }
@@ -359,78 +376,83 @@ export default function DeliveryJobDetailPage() {
     a.remove();
   };
 
+  const requiredArrivalRaw = String(job.required_arrival_at || '').trim();
+  const requiredArrivalLabel =
+    formatEventTime(requiredArrivalRaw) || requiredArrivalRaw || '—';
+  const hasBlueLights = typeof job.blue_lights_authorised === 'boolean';
+
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       <DashboardPageTitle title={pageTitle} />
 
       <div>
         <Link
           href="/dashboard/deliveries/"
-          className="text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors"
         >
           ← All jobs
         </Link>
+      </div>
 
-        <div className="mt-3 text-[11px] font-medium tracking-wide text-slate-500">
-          Job No.
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
-            {jobNumber}
-          </h1>
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusTone(
-              status
-            )}`}
-          >
-            {DELIVERY_JOB_STATUS_LABELS[status] || status}
-          </span>
-          {status === 'completed' ? (
-            <button
-              type="button"
-              onClick={() => void handlePdf()}
-              disabled={pdfBusy}
-              className="ml-auto inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+      {/* Header & summary card */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 border-b border-slate-100">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Road Movement Order · Job No.
+            </div>
+            <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+              {jobNumber}
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusTone(
+                status
+              )}`}
             >
-              {pdfBusy ? 'Preparing PDF…' : 'View PDF'}
-            </button>
-          ) : null}
+              {DELIVERY_JOB_STATUS_LABELS[status] || status}
+            </span>
+            {status === 'completed' ? (
+              <button
+                type="button"
+                onClick={() => void handlePdf()}
+                disabled={pdfBusy}
+                className="btn-brand-blue keep-light-on-dark inline-flex items-center rounded-lg px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors disabled:opacity-60"
+              >
+                {pdfBusy ? 'Preparing PDF…' : 'View PDF'}
+              </button>
+            ) : null}
+          </div>
         </div>
 
-        <p className="mt-1.5 text-base text-slate-600">
-          <span className="font-medium text-slate-800">{clientName}</span>
-          {itemLabel ? (
-            <>
-              <span className="text-slate-300 mx-2">·</span>
-              {itemLabel}
-            </>
-          ) : null}
-          {typeof job.blue_lights_authorised === 'boolean' ? (
-            <>
-              <span className="text-slate-300 mx-2">·</span>
-              Blue lights: {job.blue_lights_authorised ? 'Yes' : 'No'}
-            </>
-          ) : null}
-        </p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">
-        <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 sm:divide-x sm:divide-slate-100">
-          <div className="sm:pr-6">
+        <div className="bg-slate-50/60 px-6 py-4">
+          <div
+            className={`grid gap-x-6 gap-y-4 grid-cols-2 ${
+              hasBlueLights ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-2 lg:grid-cols-4'
+            }`}
+          >
+            <MetaItem label="Client">{clientName}</MetaItem>
+            {itemLabel ? <MetaItem label="Item">{itemLabel}</MetaItem> : null}
+            {hasBlueLights ? (
+              <MetaItem label="Blue lights">
+                {job.blue_lights_authorised ? 'Authorised' : 'No'}
+              </MetaItem>
+            ) : null}
             <MetaItem label="Driver">{String(job.assigned_driver_name || '—')}</MetaItem>
-          </div>
-          <div className="sm:pl-6">
-            <MetaItem label="Required arrival">
-              {String(job.required_arrival_at || '—')}
-            </MetaItem>
+            <MetaItem label="Required arrival">{requiredArrivalLabel}</MetaItem>
           </div>
         </div>
       </div>
 
-      <div>
-        <h2 className="text-sm font-semibold text-slate-900 mb-3">Route</h2>
-        <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
+      {/* Route */}
+      <section className="space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Route
+        </h2>
+        <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
           <PlaceCard
+            step={1}
             label="Collect from"
             hospital={collectionHospital}
             postcode={collectionPostcode}
@@ -442,10 +464,11 @@ export default function DeliveryJobDetailPage() {
             }
             arrived={arrivedCollection}
           />
-          <div className="hidden md:flex items-center justify-center text-slate-300 text-lg font-light px-1">
+          <div className="hidden md:flex items-center justify-center text-slate-300 text-lg font-light">
             →
           </div>
           <PlaceCard
+            step={2}
             label="Deliver to"
             hospital={deliveryHospital}
             postcode={deliveryPostcode}
@@ -459,44 +482,47 @@ export default function DeliveryJobDetailPage() {
             arrived={arrivedDelivery}
           />
         </div>
-      </div>
+      </section>
 
+      {/* Job record */}
       {(collectionConfirmed || completed || stoodDown) && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">Job record</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Job record
+          </h2>
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm divide-y divide-slate-200 overflow-hidden">
             {collectionConfirmed ? (
-              <div className="space-y-2 sm:col-span-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Collection
+              <div className="p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900">Collection</h3>
+                  {collectionConfirmed.hub_informed ? (
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      Hub informed
+                    </span>
+                  ) : null}
                 </div>
-                <dl className="grid gap-1.5 text-sm sm:grid-cols-2">
+
+                <div className="grid gap-x-6 gap-y-4 grid-cols-2 sm:grid-cols-3">
                   {collectionConfirmed.collected_at ? (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Collected</dt>
-                      <dd className="text-slate-900 font-medium text-right">
-                        {collectionConfirmed.collected_at}
-                      </dd>
-                    </div>
+                    <MetaItem label="Collected">
+                      {formatEventTime(collectionConfirmed.collected_at) ||
+                        collectionConfirmed.collected_at}
+                    </MetaItem>
                   ) : null}
                   {collectionConfirmed.collection_snod_name ? (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">SNOD</dt>
-                      <dd className="text-slate-900 font-medium text-right">
-                        {collectionConfirmed.collection_snod_name}
-                      </dd>
-                    </div>
+                    <MetaItem label="SNOD">
+                      {collectionConfirmed.collection_snod_name}
+                    </MetaItem>
                   ) : null}
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Hub informed</dt>
-                    <dd className="text-slate-900 font-medium text-right">
-                      {collectionConfirmed.hub_informed ? 'Yes' : '—'}
-                    </dd>
-                  </div>
-                </dl>
+                  <MetaItem label="Hub informed">
+                    {collectionConfirmed.hub_informed ? 'Yes' : 'No'}
+                  </MetaItem>
+                </div>
+
                 {(collectionConfirmed.box_photo_path ||
-                  collectionConfirmed.serial_photo_path) && (
-                  <div className="grid grid-cols-2 gap-3 pt-2">
+                  collectionConfirmed.serial_photo_path ||
+                  hasEncodedSignature(String(collectionConfirmed.collection_signature_paths || ''))) && (
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 pt-1">
                     {collectionConfirmed.box_photo_path ? (
                       <figure className="space-y-1.5">
                         <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 aspect-[4/3]">
@@ -507,7 +533,9 @@ export default function DeliveryJobDetailPage() {
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <figcaption className="text-xs text-slate-500">Box</figcaption>
+                        <figcaption className="text-xs font-medium text-slate-500">
+                          Box photo
+                        </figcaption>
                       </figure>
                     ) : null}
                     {collectionConfirmed.serial_photo_path ? (
@@ -520,127 +548,147 @@ export default function DeliveryJobDetailPage() {
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <figcaption className="text-xs text-slate-500">Serial</figcaption>
+                        <figcaption className="text-xs font-medium text-slate-500">
+                          Serial photo
+                        </figcaption>
                       </figure>
                     ) : null}
+                    <SignatureBlock
+                      encoded={collectionConfirmed.collection_signature_paths}
+                      label="Collection signature"
+                    />
                   </div>
                 )}
-                <SignatureBlock
-                  encoded={collectionConfirmed.collection_signature_paths}
-                  label="Collection signature"
-                />
               </div>
             ) : null}
 
             {completed ? (
-              <div className="space-y-2 sm:col-span-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Order complete
+              <div className="p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Delivery &amp; handover
+                  </h3>
+                  {completed.hub_informed ? (
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      Hub informed
+                    </span>
+                  ) : null}
                 </div>
-                <dl className="space-y-1.5 text-sm sm:grid sm:grid-cols-2 sm:gap-1.5">
-                  {completed.receiving_snod_name ? (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Receiving SNOD</dt>
-                      <dd className="text-slate-900 font-medium text-right">
-                        {completed.receiving_snod_name}
-                      </dd>
-                    </div>
-                  ) : null}
+
+                <div className="grid gap-x-6 gap-y-4 grid-cols-2 sm:grid-cols-3">
                   {completed.at ? (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Completed</dt>
-                      <dd className="text-slate-900 font-medium text-right">
-                        {formatEventTime(completed.at)}
-                      </dd>
-                    </div>
+                    <MetaItem label="Completed">
+                      {formatEventTime(completed.at)}
+                    </MetaItem>
                   ) : null}
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-slate-500">Hub informed</dt>
-                    <dd className="text-slate-900 font-medium text-right">
-                      {completed.hub_informed ? 'Yes' : '—'}
-                    </dd>
+                  {completed.receiving_snod_name ? (
+                    <MetaItem label="Receiving SNOD">
+                      {completed.receiving_snod_name}
+                    </MetaItem>
+                  ) : null}
+                  <MetaItem label="Hub informed">
+                    {completed.hub_informed ? 'Yes' : 'No'}
+                  </MetaItem>
+                </div>
+
+                {(completed.delivery_proof_photo_path ||
+                  hasEncodedSignature(String(completed.delivery_signature_paths || ''))) && (
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 pt-1">
+                    {completed.delivery_proof_photo_path ? (
+                      <figure className="space-y-1.5">
+                        <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 aspect-[4/3]">
+                          <AuthenticatedImage
+                            src={completed.delivery_proof_photo_path}
+                            alt="Delivery proof photo"
+                            preferThumbnail
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <figcaption className="text-xs font-medium text-slate-500">
+                          Delivery proof
+                        </figcaption>
+                      </figure>
+                    ) : null}
+                    <SignatureBlock
+                      encoded={completed.delivery_signature_paths}
+                      label="Delivery signature"
+                    />
                   </div>
-                </dl>
-                {completed.delivery_proof_photo_path ? (
-                  <figure className="space-y-1.5 pt-2 max-w-xs">
-                    <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 aspect-[4/3]">
-                      <AuthenticatedImage
-                        src={completed.delivery_proof_photo_path}
-                        alt="Delivery proof photo"
-                        preferThumbnail
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <figcaption className="text-xs text-slate-500">Delivery proof</figcaption>
-                  </figure>
-                ) : null}
-                <SignatureBlock
-                  encoded={completed.delivery_signature_paths}
-                  label="Delivery signature"
-                />
+                )}
               </div>
             ) : null}
 
             {stoodDown ? (
-              <div className="space-y-2 sm:col-span-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Stood down
-                </div>
-                <dl className="space-y-1.5 text-sm">
+              <div className="p-6 space-y-4 bg-orange-50/40">
+                <h3 className="text-sm font-semibold text-orange-900">Stood down</h3>
+                <div className="grid gap-x-6 gap-y-4 grid-cols-1 sm:grid-cols-2">
                   {stoodDown.reason ? (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">Reason</dt>
-                      <dd className="text-slate-900 font-medium text-right">{stoodDown.reason}</dd>
-                    </div>
+                    <MetaItem label="Reason">{stoodDown.reason}</MetaItem>
                   ) : null}
                   {stoodDown.at ? (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-slate-500">At</dt>
-                      <dd className="text-slate-900 font-medium text-right">
-                        {formatEventTime(stoodDown.at)}
-                      </dd>
-                    </div>
+                    <MetaItem label="Recorded at">
+                      {formatEventTime(stoodDown.at)}
+                    </MetaItem>
                   ) : null}
-                </dl>
+                </div>
               </div>
             ) : null}
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-4">Timeline</h2>
-        {events.length === 0 ? (
-          <p className="text-sm text-slate-500">No events yet.</p>
-        ) : (
-          <ol className="space-y-0">
-            {events.map((ev, i) => {
-              const label =
-                DELIVERY_EVENT_LABELS[String(ev.type || '')] || String(ev.type || 'Event');
-              const isLast = i === events.length - 1;
-              return (
-                <li key={`${ev.at}-${i}`} className="relative flex gap-3 pb-5 last:pb-0">
-                  {!isLast && (
-                    <span className="absolute left-[7px] top-4 bottom-0 w-px bg-slate-200" />
-                  )}
-                  <span className="relative z-[1] mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-blue-500 bg-white" />
-                  <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
-                    <div>
-                      <div className="text-sm font-medium text-slate-900">{label}</div>
-                      {ev.reason ? (
-                        <div className="text-sm text-slate-600 mt-0.5">{ev.reason}</div>
-                      ) : null}
+      {/* Timeline */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Timeline
+          </h2>
+          {events.length > 0 ? (
+            <span className="text-xs text-slate-400 tabular-nums">
+              {events.length} {events.length === 1 ? 'event' : 'events'}
+            </span>
+          ) : null}
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          {events.length === 0 ? (
+            <p className="text-sm text-slate-500">No events yet.</p>
+          ) : (
+            <ol className="space-y-0">
+              {events.map((ev, i) => {
+                const label =
+                  DELIVERY_EVENT_LABELS[String(ev.type || '')] || String(ev.type || 'Event');
+                const isLast = i === events.length - 1;
+                const isDone = isLast && status === 'completed';
+                return (
+                  <li key={`${ev.at}-${i}`} className="relative flex gap-3.5 pb-5 last:pb-0">
+                    {!isLast && (
+                      <span className="absolute left-[7px] top-4 bottom-0 w-px bg-slate-200" />
+                    )}
+                    <span
+                      className={`relative z-[1] mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full border-2 ${
+                        isDone
+                          ? 'border-emerald-500 bg-emerald-500'
+                          : 'border-blue-500 bg-white'
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
+                      <div>
+                        <div className="text-sm font-medium text-slate-900">{label}</div>
+                        {ev.reason ? (
+                          <div className="text-sm text-slate-600 mt-0.5">{ev.reason}</div>
+                        ) : null}
+                      </div>
+                      <div className="text-xs text-slate-500 shrink-0 tabular-nums">
+                        {formatEventTime(ev.at)}
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-500 shrink-0 tabular-nums">
-                      {formatEventTime(ev.at)}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      </section>
 
       <p className="text-slate-400 text-xs">
         Drivers process this job in the app — route, arrive, photos, hub informed, complete.
@@ -664,7 +712,7 @@ export default function DeliveryJobDetailPage() {
               <button
                 type="button"
                 onClick={downloadPdfPreview}
-                className="inline-flex items-center rounded-lg bg-[var(--brand-blue)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--brand-blue-hover)]"
+                className="btn-brand-blue keep-light-on-dark inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Download
               </button>
