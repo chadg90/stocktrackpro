@@ -280,6 +280,31 @@ export default function DeliveryJobDetailPage() {
     }
     setPdfBusy(true);
     try {
+      let companyName: string | undefined;
+      let companyLogoPath: string | null = null;
+      let companyId = String(job.company_id || '').trim();
+      if (!companyId && firebaseAuth?.currentUser && firebaseDb) {
+        try {
+          const profileSnap = await getDoc(
+            doc(firebaseDb, 'profiles', firebaseAuth.currentUser.uid)
+          );
+          companyId = String(profileSnap.data()?.company_id || '').trim();
+        } catch {
+          /* optional */
+        }
+      }
+      if (companyId && firebaseDb) {
+        try {
+          const companySnap = await getDoc(doc(firebaseDb, 'companies', companyId));
+          if (companySnap.exists()) {
+            const data = companySnap.data() || {};
+            companyName = String(data.name || '').trim() || undefined;
+            companyLogoPath = String(data.rmo_logo_path || '').trim() || null;
+          }
+        } catch {
+          /* optional branding */
+        }
+      }
       const { blob, fileName } = await buildDeliveryJobProofPdf({
         id: String(job.id || id),
         job_number: jobNumber,
@@ -299,8 +324,16 @@ export default function DeliveryJobDetailPage() {
         delivery_hospital: deliveryHospital,
         delivery_postcode: deliveryPostcode,
         delivery_ward: deliveryWard,
+        events,
+        mobile_to_route_collection:
+          (job.mobile_to_route_collection as ArrivalStamp) || null,
+        arrived_collection: arrivedCollection,
+        mobile_to_route_delivery: (job.mobile_to_route_delivery as ArrivalStamp) || null,
+        arrived_delivery: arrivedDelivery,
         collection_confirmed: collectionConfirmed,
         completed,
+        company_name: companyName,
+        company_logo_path: companyLogoPath,
       });
       recordRmoPdfGeneration();
       if (pdfPreviewUrlRef.current) URL.revokeObjectURL(pdfPreviewUrlRef.current);

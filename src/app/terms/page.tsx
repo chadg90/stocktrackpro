@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import { SITE_LEGAL_NAME, SITE_NAME, SITE_URL, SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/brand';
 
 /** Update only when the terms text changes. */
-const LAST_UPDATED = '24 November 2026';
+const LAST_UPDATED = '30 November 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -124,6 +124,7 @@ export default function Terms() {
                 'Notify us promptly at ' + SUPPORT_EMAIL + ' if you suspect unauthorised access.',
                 'We may suspend or restrict accounts that we reasonably believe are compromised, abusive, or used in breach of these Terms.',
                 'Managers of a company account are responsible for managing team access, roles, and removals.',
+                'The mobile app may send limited technical telemetry (such as app version, platform, device model, and last active time) so we can support users, plan updates, and keep the Service secure. See our Privacy Policy for details.',
               ]}
             />
           </Section>

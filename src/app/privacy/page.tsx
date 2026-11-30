@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { SITE_LEGAL_NAME, SITE_NAME, SITE_URL, SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/brand';
 
 /** Update only when the policy text changes. */
-const LAST_UPDATED = '24 November 2026';
+const LAST_UPDATED = '30 November 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -94,12 +94,17 @@ export default function PrivacyPolicy() {
             <h3 className="text-lg font-semibold text-slate-900 mb-3 mt-6">3.2 Automatically collected information</h3>
             <BulletList
               items={[
-                'Device and app metadata (model, OS, app version)',
+                'App and device telemetry needed to run and support the Service: platform (iOS/Android), OS version, device model, installed app/store version and build, runtime/OTA update labels, and last active timestamp on the app',
                 'Usage and event data required to operate features and diagnose faults',
                 'Security, audit, and service logs',
                 'Approximate technical identifiers needed for authentication and session security',
               ]}
             />
+            <p className="text-slate-600 leading-relaxed mt-4 mb-4">
+              Platform administrators at {SITE_NAME} may review this telemetry (for example who is on which app
+              version or device type) solely to plan updates, diagnose faults, and provide support. It is not used
+              for advertising and is not sold.
+            </p>
 
             <h3 className="text-lg font-semibold text-slate-900 mb-3 mt-6">3.3 Camera, photos, and notifications</h3>
             <p className="text-slate-600 leading-relaxed mb-4">We may request device permissions for:</p>
@@ -119,7 +124,7 @@ export default function PrivacyPolicy() {
             <BulletList
               items={[
                 'Contract — to create accounts, provide the Service, and manage subscriptions',
-                'Legitimate interests — to secure the Service, prevent abuse, improve reliability, and provide support (balanced against your rights)',
+                'Legitimate interests — to secure the Service, prevent abuse, improve reliability, monitor app version rollout and device compatibility, and provide support (balanced against your rights)',
                 'Legal obligation — where we must keep records for tax, accounting, or regulatory reasons',
                 'Consent — where required (for example certain optional communications or non-essential cookies, if introduced later)',
               ]}

@@ -35,6 +35,7 @@ import AdminRowMenu from '../../components/AdminRowMenu';
 import { formatAdminDate } from '@/lib/adminDateFormat';
 import { getTrialEndDate, type TrialCompanyFields } from '@/lib/trialStatus';
 import { companyPlanLabel, countCompanyFleetVehicles } from '@/lib/adminCompanyMetrics';
+import RmoCompanyLogoCard from '@/app/dashboard/components/RmoCompanyLogoCard';
 
 type Company = TrialCompanyFields & {
   id: string;
@@ -816,6 +817,11 @@ export default function AdminCompaniesPage() {
               placeholder="Company Name"
             />
           </div>
+          {currentCompany ? (
+            <div className="overflow-hidden rounded-lg">
+              <RmoCompanyLogoCard companyId={currentCompany.id} canEdit />
+            </div>
+          ) : null}
           {currentCompany?.legacy === true ? (
             <p className="text-xs text-amber-300/90 leading-relaxed">
               Legacy company — unlimited vehicle access. Slot billing does not apply.

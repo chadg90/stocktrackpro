@@ -31,6 +31,7 @@ import {
   type SavedHospital,
 } from '@/lib/deliveryModule';
 import DashboardPageTitle from '@/app/dashboard/components/DashboardPageTitle';
+import RmoCompanyLogoCard from '@/app/dashboard/components/RmoCompanyLogoCard';
 
 function splitArrivalValue(value: string): { date: string; time: string } {
   const m = String(value || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
@@ -461,6 +462,10 @@ export default function DeliveriesPage() {
           </button>
         ) : null}
       </div>
+
+      {isManager && companyId ? (
+        <RmoCompanyLogoCard companyId={companyId} canEdit />
+      ) : null}
 
       {error && (
         <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800 text-sm">

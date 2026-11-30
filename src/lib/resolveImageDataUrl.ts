@@ -21,12 +21,13 @@ export type ResolvedImage = {
 
 export async function resolveImageDataUrl(
   value: string | null | undefined,
-  opts?: { timeoutMs?: number; maxEdgePx?: number }
+  opts?: { timeoutMs?: number; maxEdgePx?: number; preserveTransparency?: boolean }
 ): Promise<ResolvedImage | null> {
   if (value == null || String(value).trim() === '') return null;
   const v = String(value).trim();
   const timeoutMs = opts?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const maxEdgePx = opts?.maxEdgePx ?? MAX_EMBED_EDGE_PX;
+  const preserveTransparency = Boolean(opts?.preserveTransparency);
 
   if (isLocalAssetPath(v)) {
     try {
@@ -36,7 +37,7 @@ export async function resolveImageDataUrl(
         'logo fetch timed out'
       );
       if (!blob || blob.size === 0) return null;
-      return await compressImageBlob(blob, maxEdgePx);
+      return await compressImageBlob(blob, maxEdgePx, preserveTransparency);
     } catch (err) {
       console.warn('[resolveImageDataUrl] local asset failed', v.slice(0, 120), err);
       return null;
@@ -52,7 +53,7 @@ export async function resolveImageDataUrl(
     if (!blob || blob.size === 0) return null;
 
     return await withTimeout(
-      compressImageBlob(blob, maxEdgePx),
+      compressImageBlob(blob, maxEdgePx, preserveTransparency),
       Math.min(timeoutMs, 5000),
       'image compress timed out'
     );
@@ -250,14 +251,11 @@ function toStorageObjectPath(v: string): string | null {
   return firebaseStorageObjectPathFromUrl(v);
 }
 
-async function compressImageBlob(blob: Blob, maxEdgePx: number): Promise<ResolvedImage | null> {
-  if (blob.size > 0 && blob.size < 30_000 && blob.type === 'image/png') {
-    const dims = await readImageDims(blob);
-    const dataUrl = await blobToDataUrl(blob);
-    if (!dataUrl || !dims) return null;
-    return { dataUrl, format: 'PNG', width: dims.width, height: dims.height };
-  }
-
+async function compressImageBlob(
+  blob: Blob,
+  maxEdgePx: number,
+  preserveTransparency = false
+): Promise<ResolvedImage | null> {
   try {
     const bitmap = await createImageBitmap(blob);
     const scale = Math.min(1, maxEdgePx / Math.max(bitmap.width, bitmap.height, 1));
@@ -279,6 +277,17 @@ async function compressImageBlob(blob: Blob, maxEdgePx: number): Promise<Resolve
           }
         : null;
     }
+    if (preserveTransparency) {
+      // Keep alpha channel intact and crisp PNG edges so logos blend cleanly onto any header.
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close();
+      const dataUrl = canvas.toDataURL('image/png');
+      return dataUrl ? { dataUrl, format: 'PNG', width, height } : null;
+    }
+    // Matte photos/non-transparent images on white before JPEG compression.
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
     const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);

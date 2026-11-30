@@ -170,6 +170,8 @@ service cloud.firestore {
         && strOk(d.get('app_ota_label', null), 80)
         && strOk(d.get('app_ota_update_id', null), 128)
         && strOk(d.get('app_ota_channel', null), 40)
+        && strOk(d.get('app_device_model', null), 80)
+        && strOk(d.get('app_os_version', null), 40)
         && strOk(d.get('authSessionId', null), 80)
         && inspectionWatchlistOk(d.get('inspectionWatchlist', null));
     }
@@ -341,6 +343,8 @@ service cloud.firestore {
             'app_ota_label',
             'app_ota_update_id',
             'app_ota_channel',
+            'app_device_model',
+            'app_os_version',
             'app_last_seen_at',
             'last_login',
             'authSessionId',
@@ -428,12 +432,22 @@ service cloud.firestore {
     // Manager updates are restricted to display settings only.
     // Subscription / billing / legacy / Stripe / modules / entitlement fields are server-only
     // (Admin SDK: Stripe webhooks, set-status, set-delivery-module, redeemPromoCode, expireWebTrials, etc.).
-    function managerCompanyUpdateAllowed() {
+    function managerCompanyUpdateAllowed(companyId) {
       return request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name', 'updated_at', 'updatedAt'])
+          .hasOnly(['name', 'updated_at', 'updatedAt', 'rmo_logo_path', 'rmo_logo_updated_at'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 200
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rmo_logo_path'])
+          || request.resource.data.rmo_logo_path == null
+          || (
+            request.resource.data.rmo_logo_path is string
+            && request.resource.data.rmo_logo_path.size() > 0
+            && request.resource.data.rmo_logo_path.size() <= 500
+            && request.resource.data.rmo_logo_path.matches('^company-branding/' + companyId + '/.*')
+          )
+        )
         && request.resource.data.get('created_by', null) == resource.data.get('created_by', null)
         && request.resource.data.get('subscription_status', null) == resource.data.get('subscription_status', null)
         && request.resource.data.get('legacy', null) == resource.data.get('legacy', null)
@@ -474,7 +488,7 @@ service cloud.firestore {
       // Tenant managers may only change allowlisted settings fields.
       allow update: if isSignedIn() && (
         isAdmin() ||
-        (isManager() && userCompanyId() == companyId && managerCompanyUpdateAllowed())
+        (isManager() && userCompanyId() == companyId && managerCompanyUpdateAllowed(companyId))
       );
       
       // Companies should not be deleted (archive instead)

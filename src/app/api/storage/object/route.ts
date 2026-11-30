@@ -34,6 +34,7 @@ function companyMayAccessPath(companyId: string, objectPath: string): boolean {
     `vehicle-inspections/${companyId}/`,
     `vehicle-documents/${companyId}/`,
     `delivery/${companyId}/`,
+    `company-branding/${companyId}/`,
   ];
   return prefixes.some((p) => objectPath.startsWith(p));
 }

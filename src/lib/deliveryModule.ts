@@ -205,14 +205,14 @@ export function requiredArrivalFromDatetimeLocal(value: string): string {
 
 export const DELIVERY_EVENT_LABELS: Record<string, string> = {
   created: 'Job created',
-  mobile_to_route_collection: 'Mobile to route — collection',
+  mobile_to_route_collection: 'Mobile to collection',
   arrived_collection: 'Arrived at collection',
   stood_down: 'Job stood down',
-  confirm_collected: 'Collection confirmed',
-  mobile_to_route_delivery: 'Mobile to route — delivery',
+  confirm_collected: 'Collection completed',
+  mobile_to_route_delivery: 'Mobile to delivery',
   arrived_delivery: 'Arrived at delivery',
-  complete: 'Job completed',
-  completed: 'Job completed',
+  complete: 'Delivery completed',
+  completed: 'Delivery completed',
   cancelled: 'Job cancelled',
   reassigned: 'Driver reassigned',
 };

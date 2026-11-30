@@ -3,6 +3,8 @@
  * Prevents rapid re-downloads / spam clicks.
  */
 
+const RATE_LIMIT_DISABLED = false;
+
 const COOLDOWN_MS = 20_000;
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_PER_WINDOW = 8;
@@ -47,6 +49,8 @@ export type RmoPdfRateResult =
 
 /** Returns whether another PDF generation is allowed right now. */
 export function checkRmoPdfRateLimit(): RmoPdfRateResult {
+  if (RATE_LIMIT_DISABLED) return { ok: true };
+
   const now = Date.now();
   let state = readState();
   if (now - state.windowStart >= WINDOW_MS) {
@@ -77,6 +81,8 @@ export function checkRmoPdfRateLimit(): RmoPdfRateResult {
 
 /** Call after a successful PDF generation. */
 export function recordRmoPdfGeneration(): void {
+  if (RATE_LIMIT_DISABLED) return;
+
   const now = Date.now();
   let state = readState();
   if (now - state.windowStart >= WINDOW_MS) {
