@@ -58,6 +58,8 @@ export type DeliveryJobProofDoc = {
   collection_item_misc?: string;
   blue_lights_authorised?: boolean | null;
   assigned_driver_name?: string;
+  /** Driver name printed on the PDF; falls back to the account name on older jobs. */
+  driver_name?: string;
   required_arrival_at?: string;
   collection_hospital?: string;
   collection_postcode?: string;
@@ -627,7 +629,14 @@ export async function buildDeliveryJobProofPdf(
   drawMetaField(doc, 'Client', String(job.client_name || '—'), c1X, infoInnerY + 15, halfW);
   drawMetaField(doc, 'Transported Item', itemLabel || '—', c2X, infoInnerY + 15, halfW);
 
-  drawMetaField(doc, 'Driver', String(job.assigned_driver_name || '—'), c1X, infoInnerY + 43, halfW);
+  drawMetaField(
+    doc,
+    'Driver',
+    String(job.driver_name || job.assigned_driver_name || '—'),
+    c1X,
+    infoInnerY + 43,
+    halfW
+  );
   drawMetaField(
     doc,
     'Required Arrival',

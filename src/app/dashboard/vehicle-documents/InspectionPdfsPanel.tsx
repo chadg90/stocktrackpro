@@ -429,7 +429,7 @@ export default function InspectionPdfsPanel({
                         {formatWhen(row.inspected_at)}
                       </td>
                       <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
-                        {row.inspector_name || '—'}
+                        {row.driver_name || row.inspector_name || '—'}
                       </td>
                       <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
                         {row.mileage != null ? row.mileage.toLocaleString() : '—'}
@@ -516,7 +516,7 @@ function InspectionDetailModal({
               Inspection detail — {vehicle.registration}
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {formatWhen(inspection.inspected_at)} · {inspection.inspector_name || 'Unknown inspector'}
+              {formatWhen(inspection.inspected_at)} · {inspection.driver_name || inspection.inspector_name || 'Unknown inspector'}
             </p>
           </div>
           <div className="flex items-center gap-2">

@@ -334,6 +334,7 @@ export default function DeliveryJobDetailPage() {
         blue_lights_authorised:
           typeof job.blue_lights_authorised === 'boolean' ? job.blue_lights_authorised : null,
         assigned_driver_name: String(job.assigned_driver_name || ''),
+        driver_name: String(job.driver_name || ''),
         required_arrival_at: String(job.required_arrival_at || ''),
         collection_hospital: collectionHospital,
         collection_postcode: collectionPostcode,
@@ -439,7 +440,12 @@ export default function DeliveryJobDetailPage() {
                 {job.blue_lights_authorised ? 'Authorised' : 'No'}
               </MetaItem>
             ) : null}
-            <MetaItem label="Driver">{String(job.assigned_driver_name || '—')}</MetaItem>
+            <MetaItem label="Driver">
+              {String(job.driver_name || job.assigned_driver_name || '—')}
+            </MetaItem>
+            {job.driver_name && job.assigned_driver_name ? (
+              <MetaItem label="Account">{String(job.assigned_driver_name)}</MetaItem>
+            ) : null}
             <MetaItem label="Required arrival">{requiredArrivalLabel}</MetaItem>
           </div>
         </div>

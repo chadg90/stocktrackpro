@@ -140,6 +140,22 @@ export function normalizeSavedHospitals(raw: unknown): SavedHospital[] {
     .slice(0, 100);
 }
 
+/** Driver names saved on the company for RMO PDFs (not app accounts). */
+export function normalizeSavedDrivers(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    const name = typeof item === 'string' ? item.trim() : '';
+    if (!name || name.length > 120) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+  }
+  return out.sort((a, b) => a.localeCompare(b)).slice(0, 200);
+}
+
 export function isLikelyUkPostcode(value: string): boolean {
   const s = String(value || '')
     .replace(/\s+/g, '')

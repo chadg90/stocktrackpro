@@ -23,6 +23,7 @@ import {
   isLikelyUkPostcode,
   mapsSearchUrl,
   mergeCollectionItemOptions,
+  normalizeSavedDrivers,
   normalizeSavedHospitals,
   requiredArrivalFromDatetimeLocal,
   collectionItemNeedsBlueLights,
@@ -51,6 +52,7 @@ type Job = {
   collection_item?: string;
   assigned_driver_id?: string;
   assigned_driver_name?: string;
+  driver_name?: string;
   client_name?: string;
   required_arrival_at?: string;
 };
@@ -131,6 +133,9 @@ export default function DeliveriesPage() {
   const [showForm, setShowForm] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [showDriverList, setShowDriverList] = useState(false);
+  const [showDriverNameList, setShowDriverNameList] = useState(false);
+  const [savedDrivers, setSavedDrivers] = useState<string[]>([]);
+  const [driverNameMode, setDriverNameMode] = useState<'pick' | 'new'>('pick');
   const [showItemList, setShowItemList] = useState(false);
   const [showCollectionHospitalList, setShowCollectionHospitalList] = useState(false);
   const [showDeliveryHospitalList, setShowDeliveryHospitalList] = useState(false);
@@ -148,6 +153,7 @@ export default function DeliveriesPage() {
     client_name: '',
     job_number: '',
     assigned_driver_id: '',
+    driver_name: '',
     collection_item: 'Heart',
     collection_item_misc: '',
     collection_hospital: '',
@@ -174,6 +180,7 @@ export default function DeliveriesPage() {
       const hay = [
         j.job_number,
         j.client_name,
+        j.driver_name,
         j.assigned_driver_name,
         j.collection_item,
         DELIVERY_JOB_STATUS_LABELS[String(j.status || '') as DeliveryJobStatus],
@@ -222,6 +229,9 @@ export default function DeliveriesPage() {
           setCollectionHospitalMode('new');
           setDeliveryHospitalMode('new');
         }
+        const driverNames = normalizeSavedDrivers(company?.saved_driver_names);
+        setSavedDrivers(driverNames);
+        if (driverNames.length === 0) setDriverNameMode('new');
         if (!on) {
           setLoading(false);
           return;
@@ -273,7 +283,13 @@ export default function DeliveriesPage() {
 
   const validateCreateForm = (): string | null => {
     if (!form.client_name.trim() || !form.job_number.trim() || !form.assigned_driver_id) {
-      return 'Client, job number and driver are required.';
+      return 'Client, job number and account are required.';
+    }
+    if (!form.driver_name.trim()) {
+      return 'Select or add a driver name for the PDF.';
+    }
+    if (form.driver_name.trim().length > 120) {
+      return 'Driver name is too long (max 120 characters).';
     }
     if (!form.collection_hospital.trim() || !form.collection_postcode.trim()) {
       return 'Collection hospital and postcode are required.';
@@ -348,6 +364,7 @@ export default function DeliveriesPage() {
       await callable({
         job: {
           ...form,
+          driver_name: form.driver_name.trim(),
           collection_postcode: collectionPc,
           delivery_postcode: deliveryPc,
           ...(form.collection_ward.trim()
@@ -373,10 +390,13 @@ export default function DeliveriesPage() {
       setCollectionHospitalMode('pick');
       setDeliveryHospitalMode('pick');
       setBlueLightsAuthorised(null);
+      setShowDriverNameList(false);
+      setDriverNameMode('pick');
       setForm({
         client_name: '',
         job_number: '',
         assigned_driver_id: '',
+        driver_name: '',
         collection_item: 'Heart',
         collection_item_misc: '',
         collection_hospital: '',
@@ -406,6 +426,7 @@ export default function DeliveriesPage() {
           )
         );
         setSavedHospitals(normalizeSavedHospitals(company?.delivery_saved_hospitals));
+        setSavedDrivers(normalizeSavedDrivers(company?.saved_driver_names));
       }
     } catch (e: unknown) {
       const fb = e as { code?: string; message?: string };
@@ -524,7 +545,8 @@ export default function DeliveriesPage() {
                 : ''
             }
 Arrival: ${requiredArrivalFromDatetimeLocal(form.required_arrival_at)}
-Driver: ${
+Driver (on PDF): ${form.driver_name.trim() || '—'}
+Account: ${
               (() => {
                 const selected = drivers.find((d) => d.id === form.assigned_driver_id);
                 return selected ? driverDisplayName(selected) : '—';
@@ -571,7 +593,7 @@ Driver: ${
             </label>
           ))}
           <div className={fieldLabel}>
-            <span>Assigned response driver</span>
+            <span>Account</span>
             <button
               type="button"
               onClick={() => setShowDriverList((v) => !v)}
@@ -613,6 +635,84 @@ Driver: ${
                   })
                 )}
               </ul>
+            )}
+            <span className="mt-1 block text-xs text-slate-500">
+              The app account this job is linked to. It is not printed on the PDF.
+            </span>
+          </div>
+          <div className={fieldLabel}>
+            <span>Driver name</span>
+            {driverNameMode === 'pick' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowDriverNameList((v) => !v)}
+                  className={pickerBtn}
+                >
+                  <span>{form.driver_name.trim() || 'Select…'}</span>
+                  <span className={pickerHint}>{showDriverNameList ? 'Hide' : 'Show'}</span>
+                </button>
+                {showDriverNameList && (
+                  <ul className={optionsList}>
+                    {savedDrivers.map((name) => {
+                      const selected =
+                        form.driver_name.trim().toLowerCase() === name.toLowerCase();
+                      return (
+                        <li key={name} className="border-b border-slate-100">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setForm((f) => ({ ...f, driver_name: name }));
+                              setShowDriverNameList(false);
+                            }}
+                            className={selected ? optionBtnSelected : optionBtn}
+                          >
+                            {name}
+                          </button>
+                        </li>
+                      );
+                    })}
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForm((f) => ({ ...f, driver_name: '' }));
+                          setDriverNameMode('new');
+                          setShowDriverNameList(false);
+                        }}
+                        className={optionBtnNew}
+                      >
+                        + Add driver…
+                      </button>
+                    </li>
+                  </ul>
+                )}
+              </>
+            ) : (
+              <>
+                <input
+                  className={fieldInput}
+                  value={form.driver_name}
+                  maxLength={120}
+                  onChange={(e) => setForm((f) => ({ ...f, driver_name: e.target.value }))}
+                  placeholder="e.g. Jane Smith"
+                />
+                <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>Shown on the PDF. Saved to your company list for next time.</span>
+                  {savedDrivers.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm((f) => ({ ...f, driver_name: '' }));
+                        setDriverNameMode('pick');
+                      }}
+                      className="font-semibold text-blue-600 hover:text-blue-700"
+                    >
+                      Choose from saved
+                    </button>
+                  ) : null}
+                </span>
+              </>
             )}
           </div>
           <div className={fieldLabel}>
@@ -1104,7 +1204,7 @@ Driver: ${
                       </span>
                     </td>
                     <td className="px-4 py-3">{job.collection_item}</td>
-                    <td className="px-4 py-3">{job.assigned_driver_name || '—'}</td>
+                    <td className="px-4 py-3">{job.driver_name || job.assigned_driver_name || '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{job.required_arrival_at || '—'}</td>
                   </tr>
                 );

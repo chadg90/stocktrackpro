@@ -235,6 +235,7 @@ service cloud.firestore {
         && strOk(d.get('vehicle_id', null), 128)
         && strOk(d.get('company_id', null), 128)
         && strOk(d.get('inspector_name', null), 200)
+        && strOk(d.get('driver_name', null), 120)
         && strOk(d.get('overall_condition', null), 40)
         && strOk(d.get('defect_type', null), 80)
         && strOk(d.get('defect_severity', null), 40)

@@ -37,6 +37,7 @@ export type VehiclePeriodVehicle = {
 export type VehiclePeriodInspection = {
   id: string;
   inspector_name?: string;
+  driver_name?: string;
   inspected_at?: { toDate?: () => Date; seconds?: number } | string | Date | null;
   mileage?: number;
   overall_condition?: string;
@@ -447,7 +448,7 @@ export async function buildVehiclePeriodReportPdf(args: {
       },
       body: inspections.map((row) => [
         formatDateTime(toDate(row.inspected_at)),
-        row.inspector_name || '—',
+        row.driver_name || row.inspector_name || '—',
         row.mileage != null ? Number(row.mileage).toLocaleString() : '—',
         prettyLabel(row.overall_condition),
         row.has_defect ? 'Yes' : 'No',

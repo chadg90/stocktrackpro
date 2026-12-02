@@ -41,6 +41,8 @@ export type InspectionProofDoc = {
   id: string;
   inspection_category?: string;
   inspector_name?: string;
+  /** Driver name picked on the check; replaces the account name on the PDF. */
+  driver_name?: string;
   inspected_at?: { toDate?: () => Date; seconds?: number } | string | null;
   mileage?: number;
   overall_condition?: string;
@@ -193,7 +195,9 @@ export async function exportVehicleInspectionProofPdf(args: {
       ['Vehicle', [vehicle.make, vehicle.model].filter(Boolean).join(' ') || '—'],
       ['Inspection ID', inspection.id],
       ['Inspected at', inspectedAt],
-      ['Inspector', inspection.inspector_name || '—'],
+      inspection.driver_name
+        ? ['Driver', inspection.driver_name]
+        : ['Inspector', inspection.inspector_name || '—'],
       ['Mileage', inspection.mileage != null ? `${inspection.mileage.toLocaleString()} miles` : '—'],
       ...(typeof inspection.recorded_values?.fuel_level === 'number'
         ? [[
