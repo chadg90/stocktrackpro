@@ -93,6 +93,9 @@ export default function SubscriptionPage() {
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+  const [rmoBusy, setRmoBusy] = useState(false);
+  const [rmoMessage, setRmoMessage] = useState<string | null>(null);
+  const [rmoError, setRmoError] = useState<string | null>(null);
 
   const loadSubscriptionData = async (user: User) => {
     if (!firebaseDb) return;
@@ -208,6 +211,54 @@ export default function SubscriptionPage() {
       setCheckoutError(message);
     } finally {
       setCheckoutLoading(false);
+    }
+  };
+
+  const handleRoadMovement = async (action: 'add' | 'remove') => {
+    const user = authUser || firebaseAuth?.currentUser;
+    if (!user) {
+      setRmoError('Sign in again, then try Add or Remove.');
+      return;
+    }
+    const confirmed =
+      action === 'add'
+        ? window.confirm(
+            'Add Road Movement Orders? It uses the same vehicle count as your fleet plan and is added to your next invoice. Your fleet plan stays the same.'
+          )
+        : window.confirm('Remove Road Movement Orders? Your fleet plan stays on.');
+    if (!confirmed) return;
+
+    setRmoBusy(true);
+    setRmoMessage(null);
+    setRmoError(null);
+    try {
+      const token = await user.getIdToken(true);
+      const res = await fetch('/api/billing/road-movement/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not update Road Movement Orders');
+      setCompany((prev) =>
+        prev
+          ? {
+              ...prev,
+              modules: {
+                ...(prev.modules || {}),
+                delivery: data.delivery || prev.modules?.delivery,
+              },
+            }
+          : prev
+      );
+      setRmoMessage(data.message || (action === 'add' ? 'Road Movement Orders is on.' : 'Road Movement Orders is off.'));
+    } catch (error) {
+      setRmoError(error instanceof Error ? error.message : 'Could not update Road Movement Orders');
+    } finally {
+      setRmoBusy(false);
     }
   };
 
@@ -703,32 +754,58 @@ export default function SubscriptionPage() {
         </div>
 
         <div className="mb-8 rounded-lg border border-blue-500/30 bg-blue-500/5 p-4 sm:p-5">
-          <h3 className="text-white font-semibold text-base mb-1">Road Movement Orders add-on</h3>
-          <p className="text-white/70 text-sm leading-relaxed mb-2">
-            Optional £15 per vehicle / month on top of fleet checks. Quantity matches your subscribed
-            vehicle slots while active. Example: 3 vehicles = £24 checks + £45 Road Movement Orders = £69.
-            Cancel the add-on anytime — fleet billing stays at £8 × vehicles.
-          </p>
-          <p className="text-white/80 text-sm">
-            Status:{' '}
-            <span className="font-semibold text-blue-300">
-              {company?.modules?.delivery?.status || 'not enabled'}
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
+            <h3 className="text-white font-semibold text-base">Road Movement Orders</h3>
+            <span className="rounded-md bg-white/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-blue-200">
+              {(() => {
+                const status = String(company?.modules?.delivery?.status || '').toLowerCase();
+                if (status === 'active') return 'On';
+                if (status === 'trial') return 'Free trial';
+                return 'Off';
+              })()}
             </span>
-            {company?.modules?.delivery?.trialEndsAt
-              ? ` · trial ends ${String(company.modules.delivery.trialEndsAt).slice(0, 10)}`
-              : ''}
+          </div>
+          <p className="text-white/70 text-sm leading-relaxed mb-3">
+            £15 per vehicle per month, same vehicle count as your fleet plan
+            {subscribedAllowance > 0 ? ` (£${subscribedAllowance * 15}/month)` : ''}. Adding or
+            removing this does not change your fleet checks.
           </p>
-          <p className="text-white/50 text-xs mt-2">
-            Enablement is managed by Fleet Track PRO (trial then paid). See{' '}
-            <Link href="/features/delivery/" className="text-blue-400 hover:underline">
-              Road Movement Orders
-            </Link>{' '}
-            and{' '}
-            <Link href="/subscription-terms/" className="text-blue-400 hover:underline">
-              Subscription Terms
-            </Link>
-            .
-          </p>
+          {company?.modules?.delivery?.status === 'trial' && company.modules.delivery.trialEndsAt ? (
+            <p className="text-white/60 text-xs mb-3">
+              Free trial ends {String(company.modules.delivery.trialEndsAt).slice(0, 10)}.
+            </p>
+          ) : null}
+          {canManage ? (
+            <div className="flex flex-wrap gap-3">
+              {String(company?.modules?.delivery?.status || '').toLowerCase() === 'active' ||
+              String(company?.modules?.delivery?.status || '').toLowerCase() === 'trial' ? (
+                <button
+                  type="button"
+                  onClick={() => void handleRoadMovement('remove')}
+                  disabled={rmoBusy}
+                  className="px-5 py-2.5 rounded-lg border border-red-400/50 text-red-200 font-semibold text-sm hover:bg-red-500/10 disabled:opacity-60"
+                >
+                  {rmoBusy ? 'Updating…' : 'Remove'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleRoadMovement('add')}
+                  disabled={rmoBusy || !company?.stripe_subscription_id}
+                  className="px-5 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-semibold text-sm disabled:opacity-60"
+                >
+                  {rmoBusy ? 'Updating…' : 'Add Road Movement Orders'}
+                </button>
+              )}
+            </div>
+          ) : null}
+          {canManage && !company?.stripe_subscription_id &&
+          String(company?.modules?.delivery?.status || '').toLowerCase() !== 'active' &&
+          String(company?.modules?.delivery?.status || '').toLowerCase() !== 'trial' ? (
+            <p className="text-white/50 text-xs mt-3">Subscribe to the fleet plan first, then add this here.</p>
+          ) : null}
+          {rmoMessage ? <p className="text-emerald-300 text-sm mt-3">{rmoMessage}</p> : null}
+          {rmoError ? <p className="text-red-300 text-sm mt-3">{rmoError}</p> : null}
         </div>
 
         <div className="flex flex-col gap-3" data-tour="sub-billing">

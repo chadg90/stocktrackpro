@@ -40,13 +40,12 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
   // No Firebase on marketing pricing — subscribe after login via dashboard.
   const [vehicleCount, setVehicleCount] = useState(MIN_VEHICLES);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
-  const [includeRmo, setIncludeRmo] = useState(false);
 
   const unitPrice = billingCycle === 'yearly' ? PRICE_PER_VEHICLE_YEARLY : PRICE_PER_VEHICLE_MONTHLY;
   const cycleLabel = billingCycle === 'yearly' ? '/year' : '/month';
   const fleetTotal = vehicleCount * unitPrice;
   const rmoMonthly = vehicleCount * RMO_PRICE_PER_VEHICLE_MONTHLY;
-  const displayedTotal = includeRmo && billingCycle === 'monthly' ? fleetTotal + rmoMonthly : fleetTotal;
+  const displayedTotal = fleetTotal;
   const monthlyEquivalent =
     billingCycle === 'yearly' ? (vehicleCount * PRICE_PER_VEHICLE_YEARLY) / 12 : fleetTotal;
   const monthlyAtMonthlyRate = vehicleCount * PRICE_PER_VEHICLE_MONTHLY;
@@ -135,10 +134,7 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                     type="button"
                     role="tab"
                     aria-selected={billingCycle === 'yearly'}
-                    onClick={() => {
-                      setBillingCycle('yearly');
-                      setIncludeRmo(false);
-                    }}
+                    onClick={() => setBillingCycle('yearly')}
                     className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all inline-flex items-center gap-1.5 ${
                       billingCycle === 'yearly'
                         ? 'bg-blue-500 text-white shadow'
@@ -179,10 +175,6 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                         {' '}
                         · £{monthlyEquivalent.toFixed(2)}/month equivalent
                       </span>
-                    </>
-                  ) : includeRmo ? (
-                    <>
-                      Fleet £{fleetTotal} + Road Movement Orders £{rmoMonthly}
                     </>
                   ) : (
                     <>
@@ -243,15 +235,7 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-3 text-slate-700">
                   <span>Road Movement Orders</span>
-                  <span className="font-semibold text-slate-900 tabular-nums">
-                    {billingCycle === 'yearly' ? (
-                      <span className="font-medium text-slate-500">Monthly add-on only</span>
-                    ) : includeRmo ? (
-                      <>£{rmoMonthly}/month</>
-                    ) : (
-                      <span className="font-medium text-slate-500">Not included</span>
-                    )}
-                  </span>
+                  <span className="font-medium text-slate-500">Optional · £{rmoMonthly}/month</span>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200 pt-3 text-slate-900">
                   <span className="font-semibold">Estimate</span>
@@ -273,9 +257,6 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                 </Link>{' '}
                 (£{fleetTotal}
                 {cycleLabel} for {vehicleCount} vehicle{vehicleCount !== 1 ? 's' : ''}
-                {includeRmo && billingCycle === 'monthly'
-                  ? `; Road Movement Orders is enabled separately`
-                  : ''}
                 ).
               </p>
 
@@ -344,32 +325,13 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                 </div>
               </div>
 
-              <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 cursor-pointer mb-5">
-                <input
-                  type="checkbox"
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                  checked={includeRmo}
-                  disabled={billingCycle === 'yearly'}
-                  onChange={(e) => setIncludeRmo(e.target.checked)}
-                />
-                <span className="text-sm text-slate-700 leading-relaxed">
-                  {billingCycle === 'yearly' ? (
-                    <>
-                      Road Movement Orders is billed monthly while active. Switch to{' '}
-                      <button
-                        type="button"
-                        className="text-[var(--brand-blue)] underline underline-offset-2"
-                        onClick={() => setBillingCycle('monthly')}
-                      >
-                        Monthly
-                      </button>{' '}
-                      to include it in the estimate above.
-                    </>
-                  ) : (
-                    <>Include Road Movement Orders in the estimate above (£{rmoMonthly}/month).</>
-                  )}
-                </span>
-              </label>
+              <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 leading-relaxed mb-5">
+                Add or remove it from{' '}
+                <Link href="/dashboard/subscription/" className="text-[var(--brand-blue)] underline underline-offset-2">
+                  Subscription
+                </Link>{' '}
+                after you sign in. One button. Your fleet plan stays as it is.
+              </p>
 
               <ul className="space-y-2 mb-5">
                 {RMO_FEATURES.map((f) => (

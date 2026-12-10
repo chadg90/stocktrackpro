@@ -177,6 +177,7 @@ export default function SubscriptionTermsPage() {
                   combined <strong className="text-slate-800">£69/month</strong>. Cancelling Road Movement Orders
                   returns you to fleet-only pricing (£8 × slots).
                 </>,
+                'Managers add or remove Road Movement Orders from the Subscription page. Adding attaches the £15 line to the existing fleet subscription (same vehicle quantity, charged from the next invoice). Removing turns the add-on off and leaves the fleet subscription in place.',
                 'While Road Movement Orders is active, adding or removing a subscribed vehicle slot updates both the fleet line and the Road Movement Orders line.',
                 'A Road Movement Orders trial may be granted by Fleet Track PRO for evaluation. These trials are separate from the 14-day fleet signup trial in Section 2, do not require a card for the add-on itself, and may be started, extended, or ended by us. Fleet billing is not changed by a Road Movement Orders trial.',
                 'Cancelling or ending Road Movement Orders does not cancel your fleet subscription. Order history for your company may remain readable while retained; creating new orders requires an active or trial Road Movement Orders module.',

@@ -122,9 +122,9 @@ function DeliveryAddonPanel({
     <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-slate-900">Delivery add-on</p>
+          <p className="text-sm font-semibold text-slate-900">Road Movement Orders</p>
           <p className="mt-0.5 text-xs text-slate-500 leading-relaxed">
-            Trial is free. Paid is £15 × fleet vehicle slots.
+            Add puts £15 × fleet slots on their bill. Remove leaves the fleet plan alone.
           </p>
         </div>
         <span className="shrink-0 rounded-md bg-white border border-slate-200 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
@@ -138,76 +138,59 @@ function DeliveryAddonPanel({
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-2 pt-1">
-        {!isPaid ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onAction('start_trial')}
-            className="w-full rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
-          >
-            {busy ? 'Updating…' : onTrial ? 'Restart 30-day trial' : 'Start 30-day trial'}
-          </button>
-        ) : null}
-
-        {onTrial ? (
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onAction('extend_trial')}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-            >
-              Extend +14 days
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onAction('end_trial')}
-              className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
-            >
-              End trial
-            </button>
-          </div>
-        ) : null}
-
-        {!isPaid ? (
-          <button
-            type="button"
-            disabled={busy || !hasStripe}
-            title={!hasStripe ? 'Needs a Stripe fleet subscription first' : undefined}
-            onClick={() => {
-              if (
-                !window.confirm(
-                  'Convert Delivery to paid? Attaches £15 × vehicle slots on their Stripe subscription.'
-                )
-              ) {
-                return;
-              }
-              onAction('convert_paid');
-            }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-          >
-            Convert to paid
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (!window.confirm('Cancel paid Delivery only? Fleet £8 line stays.')) return;
-              onAction('cancel_paid');
-            }}
-            className="w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
-          >
-            Cancel paid Delivery
-          </button>
-        )}
+      <div className="grid grid-cols-2 gap-2 pt-1">
+        <button
+          type="button"
+          disabled={busy || isPaid || !hasStripe}
+          title={!hasStripe ? 'Needs a Stripe fleet subscription first' : undefined}
+          onClick={() => {
+            if (!window.confirm('Add Road Movement Orders to their bill? Fleet plan stays. £15 × vehicle slots from the next invoice.')) {
+              return;
+            }
+            onAction('convert_paid');
+          }}
+          className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+        >
+          {busy ? 'Updating…' : 'Add'}
+        </button>
+        <button
+          type="button"
+          disabled={busy || (!isPaid && !onTrial)}
+          onClick={() => {
+            if (!window.confirm('Remove Road Movement Orders? Their fleet plan stays on.')) return;
+            onAction(isPaid ? 'cancel_paid' : 'end_trial');
+          }}
+          className="rounded-lg border border-red-300 bg-white px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+        >
+          Remove
+        </button>
       </div>
+
+      {!isPaid ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onAction('start_trial')}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+        >
+          {onTrial ? 'Restart 30-day free trial' : 'Give a 30-day free trial'}
+        </button>
+      ) : null}
+
+      {onTrial ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onAction('extend_trial')}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+        >
+          Extend trial +14 days
+        </button>
+      ) : null}
 
       {!hasStripe && !isPaid ? (
         <p className="text-[11px] text-slate-500 leading-relaxed">
-          Convert to paid needs a Stripe fleet subscription. Trial works without one.
+          Add needs a Stripe fleet subscription. A free trial does not.
         </p>
       ) : null}
       {message ? <p className="text-xs font-medium text-emerald-700">{message}</p> : null}
