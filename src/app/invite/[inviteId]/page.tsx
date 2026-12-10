@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { httpsCallable } from 'firebase/functions';
-import { firebaseFunctions } from '@/lib/firebase';
+import { signOut } from 'firebase/auth';
+import { firebaseAuth, firebaseFunctions } from '@/lib/firebase';
 import { APP_STORE_URL, SUPPORT_EMAIL } from '@/lib/brand';
 
 type InvitePreview = {
@@ -105,6 +106,12 @@ export default function InviteAcceptPage() {
     setSubmitting(true);
     setError(null);
     try {
+      // Invite signup must be unauthenticated. A dashboard session on this browser
+      // otherwise attaches the wrong user token and the callable returns 403.
+      if (firebaseAuth?.currentUser) {
+        await signOut(firebaseAuth);
+      }
+
       const acceptInvite = httpsCallable(firebaseFunctions, 'acceptInvite');
       const result = await acceptInvite({
         inviteId,
@@ -124,6 +131,10 @@ export default function InviteAcceptPage() {
       } else if (code.includes('failed-precondition')) {
         setError(
           'This invite is no longer valid (expired, cancelled, or already used). If you already submitted this form once, sign in on the app with that password or use Forgot password. Otherwise ask your manager for a new invite.'
+        );
+      } else if (code.includes('permission-denied')) {
+        setError(
+          'Could not accept this invite while another account is signed in on this browser. Close other Fleet Track PRO tabs, then try again.'
         );
       } else if (message.toLowerCase().includes('password must be at least')) {
         setError('Password must be at least 12 characters.');
@@ -148,13 +159,13 @@ export default function InviteAcceptPage() {
   if (accepted) {
     return (
       <main className="marketing-shell flex items-center justify-center p-6">
-        <div className="w-full max-w-lg rounded-2xl border border-emerald-500/35 bg-zinc-950 p-6 sm:p-8 shadow-lg shadow-emerald-500/5">
+        <div className="w-full max-w-lg rounded-2xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-lg shadow-slate-200/70">
           <div className="flex flex-col items-center text-center mb-6">
             <div
-              className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40"
+              className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200"
               aria-hidden
             >
-              <svg className="h-8 w-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -166,7 +177,7 @@ export default function InviteAcceptPage() {
           </div>
 
           {signedUpEmail && (
-            <div className="mb-6 rounded-lg border border-slate-200 bg-white/5 px-4 py-3 text-left">
+            <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left">
               <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">Sign in with this email</p>
               <p className="text-slate-900 font-medium break-all">{signedUpEmail}</p>
             </div>
@@ -191,13 +202,13 @@ export default function InviteAcceptPage() {
               href={APP_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 text-center transition-colors"
+              className="block w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 text-center transition-colors"
             >
               Open App Store — Fleet Track PRO
             </a>
-            <div className="rounded-lg border border-slate-200 bg-white/5 p-4 text-left space-y-3">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-left space-y-3">
               <div>
-                <p className="text-sm text-slate-600 font-medium">Android app available by invite</p>
+                <p className="text-sm text-slate-700 font-medium">Android app available by invite</p>
                 <p className="text-sm text-slate-500 mt-1">
                   Android? Email{' '}
                   <a
@@ -217,19 +228,19 @@ export default function InviteAcceptPage() {
                   email: signedUpEmail || invite?.email,
                   companyName: invite?.companyName,
                 })}
-                className="block w-full rounded-lg border border-slate-300 bg-slate-50 hover:border-blue-400 text-slate-900 font-medium py-2.5 px-4 text-center transition-colors"
+                className="block w-full rounded-lg border border-slate-300 bg-white hover:border-blue-400 text-slate-900 font-medium py-2.5 px-4 text-center transition-colors"
               >
                 Request Android invite
               </a>
             </div>
             <Link
               href="/"
-              className="block w-full rounded-lg border border-slate-300 text-slate-600 hover:text-slate-900 hover:border-white/40 py-3 px-4 text-center transition-colors"
+              className="block w-full rounded-lg border border-slate-300 text-slate-700 hover:text-slate-900 hover:border-slate-400 py-3 px-4 text-center transition-colors"
             >
               Continue to website
             </Link>
             {isMobile && (
-              <p className="text-xs text-slate-400 text-center">
+              <p className="text-xs text-slate-500 text-center">
                 Tip: after installing, return here if you need your sign-in email again, or use Continue to website when you are
                 done.
               </p>
@@ -242,15 +253,16 @@ export default function InviteAcceptPage() {
 
   return (
     <main className="marketing-shell flex items-center justify-center p-6">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-zinc-950 p-6 sm:p-8">
-        <h1 className="text-2xl font-semibold mb-2">Accept Invitation</h1>
+      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-lg shadow-slate-200/70">
+        <h1 className="text-2xl font-semibold text-slate-900 mb-2">Accept Invitation</h1>
         <p className="text-slate-600 mb-6">
-          You were invited to join <span className="text-slate-900">{invite?.companyName || 'Fleet Track PRO'}</span>
+          You were invited to join{' '}
+          <span className="font-semibold text-slate-900">{invite?.companyName || 'Fleet Track PRO'}</span>
           {invite?.role ? ` as ${invite.role}` : ''}. Set your password to continue.
         </p>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}
           </div>
         )}
@@ -262,14 +274,14 @@ export default function InviteAcceptPage() {
               placeholder="First name"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              className="w-full rounded-lg bg-white border border-slate-200 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
+              className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
             />
             <input
               type="text"
               placeholder="Last name"
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              className="w-full rounded-lg bg-white border border-slate-200 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
+              className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
             />
           </div>
           <input
@@ -277,7 +289,7 @@ export default function InviteAcceptPage() {
             placeholder="Create password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg bg-white border border-slate-200 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
+            className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
             required
             minLength={12}
           />
@@ -286,14 +298,15 @@ export default function InviteAcceptPage() {
             placeholder="Confirm password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full rounded-lg bg-white border border-slate-200 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
+            className="w-full rounded-lg bg-white border border-slate-300 px-3 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 outline-none"
             required
             minLength={12}
           />
+          <p className="text-xs text-slate-500">Password must be at least 12 characters.</p>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 transition-colors disabled:opacity-60"
+            className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 transition-colors disabled:opacity-60"
           >
             {submitting ? 'Setting up account...' : 'Set Password & Continue'}
           </button>
