@@ -23,8 +23,8 @@ const nextConfig = {
   // Built-in slash 308 would run before next.config redirects and turn no-slash
   // LOLER/plant aliases into two hops. Keep skip on; middleware handles
   // (1) LOLER/plant one-hop 308s and (2) other no-slash → slash 308s.
-  // Slash-terminated marketing HTML is excluded from the matcher so App Hosting
-  // can keep public s-maxage.
+  // Middleware also sets the final cache policy because App Hosting otherwise
+  // marks some prerendered feature pages private.
   skipTrailingSlashRedirect: true,
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -82,6 +82,10 @@ const nextConfig = {
         destination: '/compliance-centre/van-fleet-defect-records/',
         permanent: true,
       },
+      ...withAndWithoutSlash(
+        '/compliance-centre/is-there-a-legal-requirement-for-daily-van-checks-in-the-uk-what-fleet-operators-actually-need-to-know',
+        '/compliance-centre/are-daily-van-checks-mandatory-uk-2026/'
+      ),
       ...withAndWithoutSlash('/book-demo', '/contact/'),
       // Login aliases → manager dashboard
       ...withAndWithoutSlash('/login', '/dashboard/'),

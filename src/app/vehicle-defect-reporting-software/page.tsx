@@ -83,8 +83,8 @@ export default function VehicleDefectReportingSoftwarePage() {
           label: 'Vehicle walkaround check app',
         },
         {
-          href: '/features/',
-          label: 'Explore every Fleet Track PRO feature',
+          href: '/fleet-compliance-software-uk/',
+          label: 'Fleet compliance software for UK operators',
         },
       ]}
       faqs={getCommercialFeatureFaqs()}

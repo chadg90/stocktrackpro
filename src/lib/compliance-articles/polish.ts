@@ -63,6 +63,9 @@ export function ensureInternalMarkdownTrailingSlashes(markdown: string): string 
 export function polishComplianceMarkdown(markdown: string, publishing: boolean): string {
   let text = markdown
     .replace(/\r\n/g, '\n')
+    // Publication/review dates belong to article metadata. Remove hand-written
+    // footer dates so they cannot contradict the published date in the header.
+    .replace(/^\s*(?:\*\*|__)?\s*Last\s+(?:reviewed|updated)\s*:\s*.+?(?:\*\*|__)?\s*$/gim, '')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

@@ -79,8 +79,8 @@ export default function FleetMotTaxRemindersPage() {
           label: 'Vehicle defect reporting software',
         },
         {
-          href: '/features/',
-          label: 'Explore every Fleet Track PRO feature',
+          href: '/small-fleet-management-software-uk/',
+          label: 'Small fleet management software',
         },
       ]}
       faqs={[

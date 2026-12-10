@@ -25,11 +25,20 @@ const ROOT = join(__dirname, '..');
 type Issue = { url: string; problem: string };
 
 const MARKETING_TITLE_SEGMENTS: Array<{ path: string; segment?: string; absolute?: string }> = [
-  { path: '/', absolute: 'Fleet Track PRO | Daily Vehicle Checks App & DVSA' },
+  { path: '/', absolute: 'Fleet Management & Daily Checks UK | Fleet Track PRO' },
   { path: '/features/', segment: 'Fleet Management Features' },
   { path: '/vehicle-walkaround-check-app/', absolute: 'Walkaround Check App for UK Fleets: Free Trial' },
   { path: '/vehicle-defect-reporting-software/', segment: 'Vehicle Defect Reporting Software' },
   { path: '/fleet-mot-tax-reminders/', segment: 'Fleet MOT and Tax Reminder Software' },
+  {
+    path: '/small-fleet-management-software-uk/',
+    absolute: 'Small Fleet Management Software UK | Fleet Track PRO',
+  },
+  { path: '/daily-van-check-app-uk/', absolute: 'Daily Van Check App UK | Fleet Track PRO' },
+  {
+    path: '/fleet-compliance-software-uk/',
+    absolute: 'Fleet Compliance Software UK | Fleet Track PRO',
+  },
   { path: '/about/', absolute: 'About Fleet Track PRO | UK Fleet Compliance Software' },
   { path: '/pricing/', segment: 'UK Fleet Management Software Pricing' },
   { path: '/faq/', segment: 'Fleet Management Software FAQs' },

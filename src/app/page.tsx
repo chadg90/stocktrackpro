@@ -17,7 +17,7 @@ import WhatsAppIcon from '@/components/WhatsAppIcon';
 export const dynamic = 'force-static';
 export const revalidate = 3600;
 
-const HOME_TITLE = 'Fleet Track PRO | Daily Vehicle Checks App & DVSA';
+const HOME_TITLE = 'Fleet Management & Daily Checks UK | Fleet Track PRO';
 const HOME_DESCRIPTION =
   'Daily vehicle checks app for UK fleets. DVSA walkaround inspections, defect photos, MOT tracking and repair close-out in one platform. Free trial.';
 

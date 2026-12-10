@@ -40,15 +40,10 @@ export default function HomeHero() {
           <h1 className="text-base sm:text-2xl md:text-3xl lg:text-[2rem] xl:text-[2.25rem] font-semibold tracking-tight text-slate-100 mb-2.5 sm:mb-5 leading-snug max-w-xl px-0.5 sm:px-0">
             Daily walkaround checks, defect close-out, and MOT tracking for UK vehicle fleets
           </h1>
-          {/* Shorter support on small screens — platform detail lives under App Store */}
           <p className="text-sm sm:text-lg text-slate-200 max-w-md sm:max-w-xl leading-relaxed mb-5 sm:mb-8">
-            <span className="sm:hidden">
-              Photo-led inspections with a manager web dashboard for defects, renewals, and audit evidence.
-            </span>
-            <span className="hidden sm:inline">
-              Photo-led inspections — {PLATFORM_AVAILABILITY} — with a manager web dashboard for defects, renewals, and
-              audit evidence.
-            </span>
+            Photo-led inspections
+            <span className="hidden sm:inline"> — {PLATFORM_AVAILABILITY} —</span> with a manager web dashboard for
+            defects, renewals, and audit evidence.
           </p>
 
           <div className="w-full max-w-sm flex flex-col items-stretch gap-2.5 sm:gap-3">

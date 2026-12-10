@@ -6,10 +6,10 @@ export default function WalkaroundPhoneCta() {
     <div className="not-prose mt-10 rounded-2xl border border-[var(--brand-blue)]/25 bg-[var(--mkt-muted-surface)] p-5 sm:p-6">
       <p className="text-base leading-relaxed text-slate-800">
         <Link
-          href="/vehicle-walkaround-check-app/"
+          href="/daily-van-check-app-uk/"
           className="font-semibold text-[var(--brand-blue)] underline underline-offset-4 hover:text-[var(--brand-blue-hover)]"
         >
-          Do your daily checks on a phone instead of paper
+          Do your daily van checks on a phone instead of paper
         </Link>
       </p>
     </div>

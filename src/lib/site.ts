@@ -24,13 +24,18 @@ export const ONBOARDING_START_URL = '/onboarding/?start=1';
 
 
 /**
- * Optional comma-separated profile URLs for Organization `sameAs` (e.g. LinkedIn company page).
- * Set via `NEXT_PUBLIC_ORGANIZATION_SAME_AS` in Vercel — omit if none verified yet.
+ * Optional comma-separated profile URLs for Organization `sameAs`
+ * (LinkedIn company page, Google Business Profile, Google Play listing, etc.).
+ * The App Store URL is always included separately in SiteWideJsonLd.
+ * Set via `NEXT_PUBLIC_ORGANIZATION_SAME_AS` in App Hosting / env — omit until verified.
  */
 export function getOrganizationSameAs(): string[] {
   const raw = process.env.NEXT_PUBLIC_ORGANIZATION_SAME_AS;
   if (!raw?.trim()) return [];
-  return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter((url) => /^https:\/\//i.test(url));
 }
 
 /**

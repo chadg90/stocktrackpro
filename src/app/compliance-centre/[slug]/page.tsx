@@ -788,6 +788,13 @@ export default async function ComplianceArticlePage({ params }: Props) {
     resolved.kind === 'static'
       ? { ...resolved.article, source: 'static' }
       : resolved.article;
+  const publishedDate = new Date(articleMeta.datePublished);
+  const modifiedDate = articleMeta.dateModified ? new Date(articleMeta.dateModified) : null;
+  const showUpdatedDate =
+    modifiedDate !== null &&
+    !Number.isNaN(modifiedDate.getTime()) &&
+    modifiedDate.getTime() >= publishedDate.getTime() &&
+    format(modifiedDate, 'yyyy-MM-dd') !== format(publishedDate, 'yyyy-MM-dd');
 
   return (
     <div className="marketing-shell">
@@ -807,9 +814,9 @@ export default async function ComplianceArticlePage({ params }: Props) {
               </h1>
               <p className="mb-2 text-sm text-[var(--mkt-muted)]">
                 Published{' '}
-                {format(new Date(articleMeta.datePublished), 'd MMMM yyyy')}
-                {articleMeta.dateModified && articleMeta.dateModified !== articleMeta.datePublished
-                  ? ` · Updated ${format(new Date(articleMeta.dateModified), 'd MMMM yyyy')}`
+                {format(publishedDate, 'd MMMM yyyy')}
+                {showUpdatedDate
+                  ? ` · Updated ${format(modifiedDate, 'd MMMM yyyy')}`
                   : ''}
               </p>
               <p className="mb-8 sm:mb-10 text-sm text-[var(--mkt-muted)]">

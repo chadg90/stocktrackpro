@@ -16,7 +16,9 @@
     "generate-icons": "node scripts/generate-icons.js",
     "test:jsonld": "npx --yes tsx scripts/check-compliance-jsonld.ts",
     "test:seo": "npx --yes tsx scripts/check-seo-titles-og.ts",
-    "test:links": "npx --yes tsx scripts/check-internal-trailing-slashes.ts"
+    "test:links": "npx --yes tsx scripts/check-internal-trailing-slashes.ts",
+    "test:product-usage": "npx --yes tsx --test src/lib/productUsageSchema.test.ts",
+    "test:cache-headers": "npx --yes tsx scripts/check-cache-headers.ts"
   },
   "dependencies": {
     "@headlessui/react": "^1.7.18",

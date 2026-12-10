@@ -79,6 +79,11 @@ html[data-cookie-banner='1'] body {
     text-underline-offset: 4px;
   }
 
+  /* Compliance cards are large navigation targets, not in-text links. */
+  .marketing-shell li > a.compliance-card-link {
+    text-decoration: none;
+  }
+
   .marketing-shell h1,
   .marketing-shell h2,
   .marketing-shell h3,

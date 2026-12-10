@@ -74,12 +74,15 @@ export async function POST(request: NextRequest) {
       await db.collection(COLLECTION).doc(originalSlug).delete();
     }
 
+    const nowIso = new Date().toISOString();
+    const dateModified =
+      Date.parse(nowIso) >= Date.parse(body.datePublished!) ? nowIso : body.datePublished!;
     const payload = {
       title: body.title!.trim(),
       metaDescription: body.metaDescription!.trim(),
       bodyMarkdown: polishComplianceMarkdown(body.bodyMarkdown!.trim(), publishing),
       datePublished: body.datePublished!,
-      dateModified: body.dateModified ?? body.datePublished!,
+      dateModified,
       published: body.published === true,
       updatedAt: FieldValue.serverTimestamp(),
     };

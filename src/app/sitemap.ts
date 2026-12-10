@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getAllPublishedComplianceArticles } from '@/lib/compliance-articles/server';
+import { COMPLIANCE_TOPICS } from '@/lib/complianceTopics';
 import { absolutePageUrl } from '@/lib/site';
 
 /** Always render the current URL list. CDN cache is s-maxage=300 with no long SWR. */
@@ -28,6 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/vehicle-walkaround-check-app': new Date('2026-09-03'),
     '/vehicle-defect-reporting-software': new Date('2026-09-03'),
     '/fleet-mot-tax-reminders': new Date('2026-09-03'),
+    '/small-fleet-management-software-uk': new Date('2026-12-10'),
+    '/daily-van-check-app-uk': new Date('2026-12-10'),
+    '/fleet-compliance-software-uk': new Date('2026-12-10'),
     '/customers/newstreet': new Date('2026-09-03'),
     '/customers/neemt': new Date('2026-09-03'),
   };
@@ -39,12 +43,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/vehicle-walkaround-check-app',
     '/vehicle-defect-reporting-software',
     '/fleet-mot-tax-reminders',
+    '/small-fleet-management-software-uk',
+    '/daily-van-check-app-uk',
+    '/fleet-compliance-software-uk',
     '/about',
     '/pricing',
     '/faq',
     '/contact',
     '/getting-started',
     '/compliance-centre',
+    ...COMPLIANCE_TOPICS.map((topic) => `/compliance-centre/topics/${topic.slug}`),
     ...publishedArticles.map((article) => `/compliance-centre/${article.slug}`),
     '/customers',
     '/customers/newstreet',
@@ -56,12 +64,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   return routes.map((route) => {
-    const isArticle = route.startsWith('/compliance-centre/') && route !== '/compliance-centre';
+    const isTopic = route.startsWith('/compliance-centre/topics/');
+    const isArticle =
+      route.startsWith('/compliance-centre/') && route !== '/compliance-centre' && !isTopic;
     const isHome = route === '/';
     const isCommercialFeature = [
       '/vehicle-walkaround-check-app',
       '/vehicle-defect-reporting-software',
       '/fleet-mot-tax-reminders',
+      '/small-fleet-management-software-uk',
+      '/daily-van-check-app-uk',
+      '/fleet-compliance-software-uk',
       '/features/delivery',
     ].includes(route);
     return {
@@ -77,6 +90,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? 1
           : isArticle
             ? 0.85
+            : isTopic
+              ? 0.8
             : route === '/pricing' || route === '/features' || isCommercialFeature
               ? 0.9
               : 0.7,

@@ -85,8 +85,8 @@ export default function VehicleWalkaroundCheckAppPage() {
           label: 'Vehicle defect reporting software',
         },
         {
-          href: '/features/',
-          label: 'Explore every Fleet Track PRO feature',
+          href: '/daily-van-check-app-uk/',
+          label: 'Daily van check app for UK fleets',
         },
       ]}
       faqs={getCommercialFeatureFaqs()}

@@ -202,10 +202,18 @@ export default function Features() {
                           </p>
                           <p>
                             <Link
-                              href="/compliance-centre/paper-vs-digital-inspection-sheets/"
+                              href="/daily-van-check-app-uk/"
                               className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
                             >
-                              Read why UK fleets are moving from paper to digital inspection sheets
+                              See the daily van check app for UK fleets
+                            </Link>
+                          </p>
+                          <p>
+                            <Link
+                              href="/small-fleet-management-software-uk/"
+                              className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
+                            >
+                              Small fleet management software for UK businesses
                             </Link>
                           </p>
                         </div>
@@ -221,14 +229,24 @@ export default function Features() {
                         </div>
                       )}
                       {feature.title === 'Defect workflow: flagged to fixed' && (
-                        <p className="mt-4 text-sm">
-                          <Link
-                            href="/vehicle-defect-reporting-software/"
-                            className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
-                          >
-                            Explore vehicle defect reporting and close-out
-                          </Link>
-                        </p>
+                        <div className="mt-4 space-y-2 text-sm">
+                          <p>
+                            <Link
+                              href="/vehicle-defect-reporting-software/"
+                              className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
+                            >
+                              Explore vehicle defect reporting and close-out
+                            </Link>
+                          </p>
+                          <p>
+                            <Link
+                              href="/fleet-compliance-software-uk/"
+                              className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
+                            >
+                              Explore fleet compliance software for UK operators
+                            </Link>
+                          </p>
+                        </div>
                       )}
                       {feature.title === 'MOT and tax monitoring' && (
                         <div className="mt-4 space-y-2 text-sm">

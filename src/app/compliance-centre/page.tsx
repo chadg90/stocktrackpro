@@ -21,7 +21,7 @@ export default async function ComplianceCentreHubPage() {
       <Navbar />
       <main>
         <section className="relative overflow-hidden pt-28 sm:pt-36 pb-12 sm:pb-16 mkt-atmosphere">
-          <div className="mkt-container max-w-3xl">
+          <div className="mkt-container max-w-4xl">
             <p className="mkt-eyebrow mb-4">Compliance Centre</p>
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--mkt-ink)] mb-5 leading-tight">
               Fleet compliance guidance for UK operators
@@ -34,7 +34,7 @@ export default async function ComplianceCentreHubPage() {
         </section>
 
         <section className="mkt-section bg-white border-t border-[var(--mkt-border)]">
-          <div className="mkt-container max-w-3xl">
+          <div className="mkt-container max-w-6xl">
             <ComplianceArticleFilters articles={articles} />
           </div>
         </section>
