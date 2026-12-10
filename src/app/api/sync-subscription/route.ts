@@ -68,13 +68,22 @@ export async function POST(request: NextRequest) {
       });
 
       if (customers.data.length === 0) {
-        // Already active/trial via app or other channel — don't treat as error
         const currentStatus = company?.subscription_status;
-        if (currentStatus === 'active' || currentStatus === 'trial') {
+        if (currentStatus === 'trial') {
           return NextResponse.json({
             success: true,
             synced: false,
-            message: 'Your subscription is already active but not linked to Stripe (likely a legacy or manually-managed account). For billing changes, contact help@fleettrackpro.co.uk.',
+            message:
+              'You are on the free fleet trial, so there is no Stripe subscription to sync yet. Subscribe when you are ready to continue. Road Movement Orders is separate and is added after you subscribe.',
+            subscription_status: currentStatus,
+          });
+        }
+        if (currentStatus === 'active') {
+          return NextResponse.json({
+            success: true,
+            synced: false,
+            message:
+              'Your subscription is already active but not linked to Stripe (likely a legacy or manually-managed account). For billing changes, contact help@fleettrackpro.co.uk.',
             subscription_status: currentStatus,
           });
         }
@@ -119,11 +128,21 @@ export async function POST(request: NextRequest) {
 
       if (!foundSubscription) {
         const currentStatus = company?.subscription_status;
-        if (currentStatus === 'active' || currentStatus === 'trial') {
+        if (currentStatus === 'trial') {
           return NextResponse.json({
             success: true,
             synced: false,
-            message: 'Your subscription is already active but not linked to Stripe (likely a legacy or manually-managed account). For billing changes, contact help@fleettrackpro.co.uk.',
+            message:
+              'You are on the free fleet trial, so there is no Stripe subscription to sync yet. Subscribe when you are ready to continue. Road Movement Orders is separate and is added after you subscribe.',
+            subscription_status: currentStatus,
+          });
+        }
+        if (currentStatus === 'active') {
+          return NextResponse.json({
+            success: true,
+            synced: false,
+            message:
+              'Your subscription is already active but not linked to Stripe (likely a legacy or manually-managed account). For billing changes, contact help@fleettrackpro.co.uk.',
             subscription_status: currentStatus,
           });
         }

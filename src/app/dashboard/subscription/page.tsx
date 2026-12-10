@@ -766,9 +766,11 @@ export default function SubscriptionPage() {
             </span>
           </div>
           <p className="text-white/70 text-sm leading-relaxed mb-3">
-            £15 per vehicle per month, same vehicle count as your fleet plan
-            {subscribedAllowance > 0 ? ` (£${subscribedAllowance * 15}/month)` : ''}. Adding or
-            removing this does not change your fleet checks.
+            {displayStatus === 'trial' && !company?.stripe_subscription_id
+              ? 'Not included in the 14-day fleet trial. After you subscribe, add it here at £15 per vehicle per month. To try it before you pay, email help@fleettrackpro.co.uk and we can turn on a free Road Movement Orders trial.'
+              : `£15 per vehicle per month, same vehicle count as your fleet plan${
+                  subscribedAllowance > 0 ? ` (£${subscribedAllowance * 15}/month)` : ''
+                }. Adding or removing this does not change your fleet checks.`}
           </p>
           {company?.modules?.delivery?.status === 'trial' && company.modules.delivery.trialEndsAt ? (
             <p className="text-white/60 text-xs mb-3">
@@ -787,22 +789,17 @@ export default function SubscriptionPage() {
                 >
                   {rmoBusy ? 'Updating…' : 'Remove'}
                 </button>
-              ) : (
+              ) : company?.stripe_subscription_id ? (
                 <button
                   type="button"
                   onClick={() => void handleRoadMovement('add')}
-                  disabled={rmoBusy || !company?.stripe_subscription_id}
+                  disabled={rmoBusy}
                   className="px-5 py-2.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-semibold text-sm disabled:opacity-60"
                 >
                   {rmoBusy ? 'Updating…' : 'Add Road Movement Orders'}
                 </button>
-              )}
+              ) : null}
             </div>
-          ) : null}
-          {canManage && !company?.stripe_subscription_id &&
-          String(company?.modules?.delivery?.status || '').toLowerCase() !== 'active' &&
-          String(company?.modules?.delivery?.status || '').toLowerCase() !== 'trial' ? (
-            <p className="text-white/50 text-xs mt-3">Subscribe to the fleet plan first, then add this here.</p>
           ) : null}
           {rmoMessage ? <p className="text-emerald-300 text-sm mt-3">{rmoMessage}</p> : null}
           {rmoError ? <p className="text-red-300 text-sm mt-3">{rmoError}</p> : null}
