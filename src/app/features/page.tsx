@@ -118,18 +118,18 @@ const features: Feature[] = [
       'You start the day, open the dashboard, and know exactly what needs attention — no chasing, no phone calls.',
   },
   {
-    title: 'Delivery add-on (optional)',
+    title: 'Road Movement Orders (optional)',
     icon: Package,
     summary:
-      'Separate from daily vehicle checks. Managers create jobs; drivers run staged collection and delivery with photos, timestamps, and map deep links. Billed at £15 per vehicle per month matching your fleet slots.',
+      'Separate from daily vehicle checks. Managers create road movement orders; drivers run a staged collection-to-handover flow with photos, timestamps and map deep links. Billed at £15 per vehicle per month matching your fleet slots.',
     bullets: [
-      'Manager create on website or app; driver staged flow on the phone',
-      'Medical organ-transport template available (IMT); engine supports further templates',
-      'Quantity mirrors subscribed vehicles — cancel Delivery without changing fleet checks',
+      'Managers create orders on the website or app; drivers complete the staged flow on the phone',
+      'Photos, timestamps and map navigation kept with each order record',
+      'Quantity mirrors subscribed vehicles — cancel Road Movement Orders without changing fleet checks',
       'Admin-granted trial, then paid Stripe line when you convert',
     ],
     useCase:
-      'A medical courier company runs organ jobs with hub-informed gates and serial photos, while their other fleet customers never see Delivery until it is turned on.',
+      'A specialist transport team assigns time-critical road movement orders to response drivers, while other Fleet Track PRO customers never see the add-on until it is turned on for their company.',
   },
 ];
 
@@ -218,13 +218,13 @@ export default function Features() {
                           </p>
                         </div>
                       )}
-                      {feature.title === 'Delivery add-on (optional)' && (
+                      {feature.title === 'Road Movement Orders (optional)' && (
                         <div className="mt-4 text-sm">
                           <Link
                             href="/features/delivery/"
                             className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
                           >
-                            Read the full Delivery add-on page
+                            Read the full Road Movement Orders page
                           </Link>
                         </div>
                       )}

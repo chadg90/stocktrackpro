@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ) as Record<string, Date>;
   const pageLastModified: Record<string, Date> = {
     '/features': new Date('2026-09-03'),
-    '/features/delivery': new Date('2026-11-24'),
+    '/features/delivery': new Date('2026-12-10'),
     '/about': new Date('2026-09-03'),
     '/pricing': new Date('2026-11-24'),
     '/faq': new Date('2026-11-24'),

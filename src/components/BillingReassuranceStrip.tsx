@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CalendarCheck, CalendarRange, PoundSterling, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, CalendarRange, PoundSterling, Route, ShieldCheck } from 'lucide-react';
 import {
   BILLING_REASSURANCE_HEADING,
   BILLING_REASSURANCE_ITEMS,
@@ -7,7 +7,7 @@ import {
   BILLING_REASSURANCE_TERMS_LABEL,
 } from '@/content/billingReassurance';
 
-const ICONS = [CalendarCheck, ShieldCheck, CalendarRange, PoundSterling] as const;
+const ICONS = [CalendarCheck, ShieldCheck, CalendarRange, PoundSterling, Route] as const;
 
 type Props = {
   /** Optional tighter spacing when embedded in a narrow column */
@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * Four-line billing reassurance under the pricing plan card.
+ * Billing reassurance under the pricing plan card.
  * Wording must stay aligned with /subscription-terms/.
  */
 export default function BillingReassuranceStrip({ className = '' }: Props) {

@@ -84,12 +84,13 @@ export default function Terms() {
           <Section title="2. Service description">
             <p className="text-slate-600 leading-relaxed mb-4">
               The Service includes core fleet features (such as vehicle records and daily checks) and may include
-              optional paid add-ons such as Delivery. Add-on pricing, trials, and cancellation are described in the{' '}
+              optional paid add-ons such as Road Movement Orders. Add-on pricing, trials, and cancellation are
+              described in the{' '}
               <Link href="/subscription-terms/" className="text-[var(--brand-blue)] hover:underline">
                 Subscription Terms
               </Link>
-              . Where Delivery is used for medical or other specialised transport, the Service is a software tool
-              only — you remain responsible for clinical and operational compliance; we do not provide medical advice
+              . Where Road Movement Orders is used for specialised transport, the Service is a software tool only —
+              you remain responsible for operational and regulatory compliance; we do not provide professional advice
               or certification.
             </p>
             <p className="text-slate-600 leading-relaxed mb-4">
@@ -104,7 +105,7 @@ export default function Terms() {
                 'Mobile app access for drivers, fitters, and field staff',
                 'Audit trails and history for operational records',
                 'Role-based access (manager or user — fitters are typically assigned the manager role)',
-                'Optional Delivery add-on for manager-created jobs and driver staged collection/delivery workflows',
+                'Optional Road Movement Orders add-on for manager-created orders and driver staged collection/handover workflows',
               ]}
             />
             <p className="text-slate-600 leading-relaxed mt-4">
