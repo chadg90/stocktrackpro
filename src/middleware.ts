@@ -214,8 +214,10 @@ export const config = {
      * Product routes (always): no-store / auth-adjacent handling.
      * Retired LOLER/plant paths (with and without slash): one-hop 308 to
      * /compliance-centre/ — must stay listed so slash forms are covered too.
-     * The catch-all covers both canonical and non-canonical HTML routes so
-     * App Hosting receives an explicit public cache header for marketing pages.
+     * No-trailing-slash catch-all: permanent 308 to the slash canonical.
+     * Slash-terminated marketing HTML is intentionally omitted: App Hosting
+     * marks middleware responses private, so public CDN caching must come from
+     * next.config headers on final marketing URLs.
      * Apex→www for marketing is handled by the Firebase custom domain.
      */
     '/dashboard',
@@ -228,7 +230,7 @@ export const config = {
     '/compliance-centre/loler-thorough-examination-records/',
     '/compliance-centre/plant-examination-due-date-tracking',
     '/compliance-centre/plant-examination-due-date-tracking/',
-    // HTML routes only; static files and generated metadata keep their own cache policy.
-    '/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\..*).*)',
+    // Paths that do not end in / and are not static files / Next internals.
+    '/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\..*).*[^/])',
   ],
 };

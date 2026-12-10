@@ -23,8 +23,9 @@ const nextConfig = {
   // Built-in slash 308 would run before next.config redirects and turn no-slash
   // LOLER/plant aliases into two hops. Keep skip on; middleware handles
   // (1) LOLER/plant one-hop 308s and (2) other no-slash → slash 308s.
-  // Middleware also sets the final cache policy because App Hosting otherwise
-  // marks some prerendered feature pages private.
+  // Slash-terminated marketing HTML is excluded from the middleware matcher so
+  // App Hosting can keep public s-maxage from these headers. Product routes
+  // still get no-store via middleware + the sources below.
   skipTrailingSlashRedirect: true,
   images: {
     formats: ['image/avif', 'image/webp'],
