@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase-admin';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import { applyRoadMovementAction, type RoadMovementAction } from '@/lib/roadMovementBilling';
+import { getTrialEndDate, isWebTrialExpired } from '@/lib/trialStatus';
 
 export const runtime = 'nodejs';
 
@@ -50,10 +51,27 @@ export async function POST(request: NextRequest) {
     }
 
     const companySnap = await db.collection('companies').doc(companyId).get();
-    const status = String(companySnap.data()?.modules?.delivery?.status || '').toLowerCase();
+    const company = companySnap.data() || {};
+    const status = String(company.modules?.delivery?.status || '').toLowerCase();
+    const onFleetTrial =
+      !company.stripe_subscription_id &&
+      company.legacy !== true &&
+      (company.subscription_status === 'trial' || company.subscription_status === 'trialing') &&
+      !isWebTrialExpired(company);
+    const fleetTrialEnd = onFleetTrial ? getTrialEndDate(company) : null;
 
     let action: RoadMovementAction;
-    if (body.action === 'add') {
+    let trialEndsAt: string | undefined;
+    if (body.action === 'add' && onFleetTrial) {
+      if (!fleetTrialEnd || fleetTrialEnd.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { error: 'The fleet trial has ended. Subscribe to add Road Movement Orders.' },
+          { status: 400 }
+        );
+      }
+      action = 'start_trial';
+      trialEndsAt = fleetTrialEnd.toISOString();
+    } else if (body.action === 'add') {
       action = 'convert_paid';
     } else if (status === 'trial') {
       action = 'end_trial';
@@ -65,6 +83,7 @@ export async function POST(request: NextRequest) {
       companyId,
       action,
       actorUid: decoded.uid,
+      trialEndsAt,
       auditSource: 'company_manager',
     });
 

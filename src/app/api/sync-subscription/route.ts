@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
             success: true,
             synced: false,
             message:
-              'You are on the free fleet trial, so there is no Stripe subscription to sync yet. Subscribe when you are ready to continue. Road Movement Orders is separate and is added after you subscribe.',
+              'You are on the free fleet trial, so there is no Stripe subscription to sync yet. Subscribe when you are ready to continue. You can add Road Movement Orders from Subscription until the fleet trial ends, with no charge.',
             subscription_status: currentStatus,
           });
         }
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
             success: true,
             synced: false,
             message:
-              'You are on the free fleet trial, so there is no Stripe subscription to sync yet. Subscribe when you are ready to continue. Road Movement Orders is separate and is added after you subscribe.',
+              'You are on the free fleet trial, so there is no Stripe subscription to sync yet. Subscribe when you are ready to continue. You can add Road Movement Orders from Subscription until the fleet trial ends, with no charge.',
             subscription_status: currentStatus,
           });
         }

@@ -48,7 +48,7 @@ export default function FAQ() {
     {
       question: "Is a Road Movement Orders trial the same as the 14-day fleet trial?",
       answer:
-        "No. The 14-day fleet signup trial covers vehicle checks. Road Movement Orders trials are granted separately by Fleet Track PRO for evaluation and do not add an add-on charge until converted to paid.",
+        "The 14-day fleet trial covers vehicle checks. During that trial a manager can also turn on Road Movement Orders from Subscription. It ends the same day as the fleet trial and is not charged. After you subscribe, adding it is £15 per vehicle per month.",
     },
     {
       question: "Does this work on Android and iOS?",

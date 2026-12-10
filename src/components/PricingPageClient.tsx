@@ -326,11 +326,11 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
               </div>
 
               <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 leading-relaxed mb-5">
-                Add or remove it from{' '}
+                During the free trial, add it on{' '}
                 <Link href="/dashboard/subscription/" className="text-[var(--brand-blue)] underline underline-offset-2">
                   Subscription
                 </Link>{' '}
-                after you sign in. One button. Your fleet plan stays as it is.
+                and it ends the same day as the fleet trial, with no charge. After you subscribe, the same button adds it at £15 per vehicle per month.
               </p>
 
               <ul className="space-y-2 mb-5">
@@ -464,8 +464,8 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                   <li className="flex items-start gap-2.5">
                     <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
                     <span>
-                      Road Movement Orders trials are granted separately by Fleet Track PRO and do not
-                      change fleet billing.
+                      During the 14-day fleet trial you can turn Road Movement Orders on from Subscription.
+                      It ends the same day as the fleet trial, with no charge.
                     </span>
                   </li>
                 </ul>

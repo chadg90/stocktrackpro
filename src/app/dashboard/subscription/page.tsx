@@ -2,7 +2,7 @@
 
 import DashboardPageTitle from '../components/DashboardPageTitle';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import {
   collection,
@@ -214,19 +214,37 @@ export default function SubscriptionPage() {
     }
   };
 
-  const handleRoadMovement = async (action: 'add' | 'remove') => {
+  const onFleetTrial =
+    !company?.stripe_subscription_id &&
+    company?.legacy !== true &&
+    (company?.subscription_status === 'trial' || company?.subscription_status === 'trialing') &&
+    !isWebTrialExpired(company);
+  const rmoAligned = useRef(false);
+
+  const handleRoadMovement = async (action: 'add' | 'remove', options?: { silent?: boolean }) => {
     const user = authUser || firebaseAuth?.currentUser;
     if (!user) {
       setRmoError('Sign in again, then try Add or Remove.');
       return;
     }
-    const confirmed =
-      action === 'add'
-        ? window.confirm(
-            'Add Road Movement Orders? It uses the same vehicle count as your fleet plan and is added to your next invoice. Your fleet plan stays the same.'
-          )
-        : window.confirm('Remove Road Movement Orders? Your fleet plan stays on.');
-    if (!confirmed) return;
+    const fleetEndLabel = (() => {
+      const end = getTrialEndDate(company);
+      if (!end) return null;
+      return end.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+    })();
+    if (!options?.silent) {
+      const confirmed =
+        action === 'add'
+          ? window.confirm(
+              onFleetTrial
+                ? `Add Road Movement Orders until your fleet trial ends${
+                    fleetEndLabel ? ` on ${fleetEndLabel}` : ''
+                  }? There is no charge.`
+                : 'Add Road Movement Orders? It uses the same vehicle count as your fleet plan and is added to your next invoice. Your fleet plan stays the same.'
+            )
+          : window.confirm('Remove Road Movement Orders? Your fleet plan stays on.');
+      if (!confirmed) return;
+    }
 
     setRmoBusy(true);
     setRmoMessage(null);
@@ -261,6 +279,19 @@ export default function SubscriptionPage() {
       setRmoBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (rmoAligned.current || rmoBusy || !onFleetTrial) return;
+    const rmoStatus = String(company?.modules?.delivery?.status || '').toLowerCase();
+    if (rmoStatus !== 'trial') return;
+    const fleetEnd = getTrialEndDate(company);
+    const rmoEndRaw = company?.modules?.delivery?.trialEndsAt;
+    const rmoEnd = rmoEndRaw ? new Date(rmoEndRaw) : null;
+    if (!fleetEnd || !rmoEnd || Number.isNaN(rmoEnd.getTime())) return;
+    if (Math.abs(fleetEnd.getTime() - rmoEnd.getTime()) < 60_000) return;
+    rmoAligned.current = true;
+    void handleRoadMovement('add', { silent: true });
+  }, [company, onFleetTrial, rmoBusy]);
 
   const handleManageBilling = async () => {
     if (!authUser) return;
@@ -766,13 +797,17 @@ export default function SubscriptionPage() {
             </span>
           </div>
           <p className="text-white/70 text-sm leading-relaxed mb-3">
-            {displayStatus === 'trial' && !company?.stripe_subscription_id
-              ? 'Not included in the 14-day fleet trial. After you subscribe, add it here at £15 per vehicle per month. To try it before you pay, email help@fleettrackpro.co.uk and we can turn on a free Road Movement Orders trial.'
+            {onFleetTrial
+              ? String(company?.modules?.delivery?.status || '').toLowerCase() === 'trial'
+                ? `On until ${trialEndLabel || 'your fleet trial ends'}, the same day the fleet trial ends. No charge.`
+                : `Add it until ${trialEndLabel || 'your fleet trial ends'}. It ends with the fleet trial. No charge. After you subscribe it is £15 per vehicle per month.`
               : `£15 per vehicle per month, same vehicle count as your fleet plan${
                   subscribedAllowance > 0 ? ` (£${subscribedAllowance * 15}/month)` : ''
                 }. Adding or removing this does not change your fleet checks.`}
           </p>
-          {company?.modules?.delivery?.status === 'trial' && company.modules.delivery.trialEndsAt ? (
+          {!onFleetTrial &&
+          company?.modules?.delivery?.status === 'trial' &&
+          company.modules.delivery.trialEndsAt ? (
             <p className="text-white/60 text-xs mb-3">
               Free trial ends {String(company.modules.delivery.trialEndsAt).slice(0, 10)}.
             </p>
@@ -789,7 +824,7 @@ export default function SubscriptionPage() {
                 >
                   {rmoBusy ? 'Updating…' : 'Remove'}
                 </button>
-              ) : company?.stripe_subscription_id ? (
+              ) : company?.stripe_subscription_id || onFleetTrial ? (
                 <button
                   type="button"
                   onClick={() => void handleRoadMovement('add')}

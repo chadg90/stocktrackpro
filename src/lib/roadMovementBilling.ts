@@ -19,6 +19,8 @@ type ApplyInput = {
   actorUid: string;
   trialDays?: number;
   extendDays?: number;
+  /** When set, the trial ends at this time instead of a fixed number of days. */
+  trialEndsAt?: string | null;
   jobCap?: number | null;
   auditSource: 'platform_admin' | 'company_manager';
 };
@@ -52,13 +54,25 @@ export async function applyRoadMovementAction(input: ApplyInput): Promise<{
         : (previous?.jobCap ?? null);
 
   if (input.action === 'start_trial') {
-    const days =
-      typeof input.trialDays === 'number' && input.trialDays > 0 && input.trialDays <= 365
-        ? Math.floor(input.trialDays)
-        : DELIVERY_DEFAULT_TRIAL_DAYS;
-    const end = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
-    nextStatus = 'trial';
-    trialEndsAt = end.toISOString();
+    if (input.trialEndsAt) {
+      const end = new Date(input.trialEndsAt);
+      if (!Number.isFinite(end.getTime()) || end.getTime() <= now.getTime()) {
+        throw Object.assign(
+          new Error('The fleet trial has ended. Subscribe to add Road Movement Orders.'),
+          { status: 400 }
+        );
+      }
+      nextStatus = 'trial';
+      trialEndsAt = end.toISOString();
+    } else {
+      const days =
+        typeof input.trialDays === 'number' && input.trialDays > 0 && input.trialDays <= 365
+          ? Math.floor(input.trialDays)
+          : DELIVERY_DEFAULT_TRIAL_DAYS;
+      const end = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+      nextStatus = 'trial';
+      trialEndsAt = end.toISOString();
+    }
   } else if (input.action === 'extend_trial') {
     if (previous?.status !== 'trial' && previous?.status !== 'expired') {
       throw Object.assign(new Error('Road Movement Orders is not on a trial'), { status: 400 });
@@ -182,9 +196,11 @@ export async function applyRoadMovementAction(input: ApplyInput): Promise<{
       ? 'Road Movement Orders is on. It uses the same vehicle count as your fleet plan and is added to the next invoice.'
       : input.action === 'cancel_paid' || input.action === 'end_trial'
         ? 'Road Movement Orders is off. Your fleet plan is unchanged.'
-        : input.action === 'start_trial' || input.action === 'extend_trial'
-          ? 'Road Movement Orders trial updated. No charge added.'
-          : 'Road Movement Orders updated.';
+        : input.action === 'start_trial' && input.trialEndsAt
+          ? 'Road Movement Orders is on until your fleet trial ends. There is no charge.'
+          : input.action === 'start_trial' || input.action === 'extend_trial'
+            ? 'Road Movement Orders trial updated. No charge added.'
+            : 'Road Movement Orders updated.';
 
   return { delivery, message };
 }
