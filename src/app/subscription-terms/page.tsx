@@ -9,7 +9,7 @@ export const dynamic = 'force-static';
 export const revalidate = 3600;
 
 /** Update only when the terms text changes. */
-const LAST_UPDATED = '10 December 2026';
+const LAST_UPDATED = '14 December 2026';
 
 export const metadata: Metadata = {
   title: 'Subscription Terms',
@@ -110,7 +110,7 @@ export default function SubscriptionTermsPage() {
                 <>
                   Annual billing:{' '}
                   <strong className="text-slate-800">£84 per vehicle per year</strong> (12.5% less
-                  than monthly, paid in advance).
+                  than monthly, paid in advance). This saving applies to the fleet plan only.
                 </>,
                 'Minimum subscription quantity is 2 vehicles.',
                 'Displayed pricing is in GBP as shown on the Pricing page. Fleet Track PRO is not VAT registered, so VAT is not charged on subscriptions.',
@@ -170,7 +170,9 @@ export default function SubscriptionTermsPage() {
                 <>
                   Road Movement Orders is charged at{' '}
                   <strong className="text-slate-800">£15 per vehicle per month</strong> while the add-on is active. The
-                  quantity equals your subscribed vehicle slots (the same N as fleet).
+                  quantity equals your subscribed vehicle slots (the same N as fleet). The 12.5% annual fleet
+                  saving does not reduce this charge. If the fleet plan is paid yearly, Road Movement Orders is still
+                  billed monthly.
                 </>,
                 <>
                   Example: 3 fleet slots = £24/month for checks. Adding Road Movement Orders adds £45 (3 × £15), for a

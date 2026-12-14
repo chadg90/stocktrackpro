@@ -115,6 +115,9 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                   </span>
                 </button>
               </div>
+              <p className="mt-3 max-w-md text-sm text-slate-500">
+                The 12.5% saving is for the fleet plan only. Road Movement Orders stays {gbp(RMO_PRICE_PER_VEHICLE_MONTHLY)} per vehicle a month.
+              </p>
 
               <div className="mt-8">
                 <div className="mb-3 flex items-center justify-between text-sm">
@@ -279,6 +282,9 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
 
         <section className="mt-14">
           <h2 className="text-2xl font-bold text-slate-900">What it costs for your fleet</h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-600">
+            Annual is the fleet plan paid upfront. The 12.5% saving does not apply to Road Movement Orders.
+          </p>
           <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-slate-200 text-slate-500">
