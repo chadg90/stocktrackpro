@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { SITE_LEGAL_NAME, SITE_NAME, SITE_URL, SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/brand';
 
 /** Update only when the policy text changes. */
-const LAST_UPDATED = '30 November 2026';
+const LAST_UPDATED = '14 December 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -75,6 +75,18 @@ export default function PrivacyPolicy() {
                 </>,
                 'For fleet, inspection, defect, and team records that your organisation stores in the Service, your organisation is typically the data controller, and we act as a processor on your instructions to provide the Service.',
                 'If you are an employee or contractor using the app for your employer, contact your employer first about access, correction, or deletion of workplace records.',
+                <>
+                  {SITE_LEGAL_NAME} is registered with the Information Commissioner&apos;s Office. Registration number{' '}
+                  <a
+                    href="https://ico.org.uk/ESDWebPages/Entry/ZC327284"
+                    className="text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    ZC327284
+                  </a>
+                  .
+                </>,
               ]}
             />
           </Section>

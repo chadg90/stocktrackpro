@@ -2,15 +2,8 @@
 
 import React, { useState, type ReactNode } from 'react';
 import Navbar from '@/app/components/Navbar';
-import { Check, ShieldCheck, Truck, Clock, Route } from 'lucide-react';
 import Link from 'next/link';
-import TestimonialQuote from '@/components/TestimonialQuote';
-import { PRICING_ROI_PARAGRAPH } from '@/content/pricingCopy';
-import { getFeaturedTestimonial } from '@/content/testimonials';
-import { PLATFORM_ACCESS_PRICING } from '@/lib/brand';
 import { DELIVERY_PRICE_GBP_MONTHLY } from '@/lib/deliveryModule';
-import AppStoreBadge from '@/components/AppStoreBadge';
-import BillingReassuranceStrip from '@/components/BillingReassuranceStrip';
 
 const PRICE_PER_VEHICLE_MONTHLY = 8;
 const PRICE_PER_VEHICLE_YEARLY = 84; // = £7/vehicle/month effective, save ~12.5%
@@ -19,182 +12,113 @@ const MIN_VEHICLES = 2;
 const MAX_VEHICLES = 100;
 
 type BillingCycle = 'monthly' | 'yearly';
-const PLAN_FEATURES = [
-  'Unlimited Vehicle Inspections',
-  'Full Defect Close-out Workflow',
-  '7-Day MOT & Tax Smart Alerts',
-  'Manager Web Analytics Dashboard',
-  PLATFORM_ACCESS_PRICING,
-  'No Setup Fees & UK Support',
-  'Full Onboarding Support',
+
+const INCLUDED = [
+  'Unlimited vehicle inspections',
+  'Full defect close-out',
+  'MOT and tax alerts, 7 days ahead',
+  'Manager web dashboard',
+  'iPhone app, Android by invite',
+  'Unlimited users',
+  'UK support and onboarding',
+  'No setup fee',
 ];
 
-const RMO_FEATURES = [
-  'Manager-created road movement orders',
-  'Staged driver collection and handover',
-  'Photos, timestamps and map deep links',
-  'Quantity matches your fleet vehicle slots',
+const EXAMPLE_FLEETS = [2, 5, 10, 25];
+
+const RMO_STEPS = [
+  {
+    title: 'Manager creates the order',
+    body: 'Set up the movement for your driver.',
+  },
+  {
+    title: 'Driver collects',
+    body: 'Records the collection, with map links to get there.',
+  },
+  {
+    title: 'Driver hands over',
+    body: 'Completes the handover with photos and times.',
+  },
 ];
+
+function gbp(amount: number) {
+  return `£${amount.toLocaleString('en-GB')}`;
+}
 
 export default function PricingPageClient({ trialCta }: { trialCta: ReactNode }) {
-  // No Firebase on marketing pricing — subscribe after login via dashboard.
   const [vehicleCount, setVehicleCount] = useState(MIN_VEHICLES);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [includeRmo, setIncludeRmo] = useState(false);
 
-  const unitPrice = billingCycle === 'yearly' ? PRICE_PER_VEHICLE_YEARLY : PRICE_PER_VEHICLE_MONTHLY;
-  const cycleLabel = billingCycle === 'yearly' ? '/year' : '/month';
-  const fleetTotal = vehicleCount * unitPrice;
+  const fleetMonthly = vehicleCount * PRICE_PER_VEHICLE_MONTHLY;
+  const fleetYearly = vehicleCount * PRICE_PER_VEHICLE_YEARLY;
   const rmoMonthly = vehicleCount * RMO_PRICE_PER_VEHICLE_MONTHLY;
-  const displayedTotal = fleetTotal;
-  const monthlyEquivalent =
-    billingCycle === 'yearly' ? (vehicleCount * PRICE_PER_VEHICLE_YEARLY) / 12 : fleetTotal;
-  const monthlyAtMonthlyRate = vehicleCount * PRICE_PER_VEHICLE_MONTHLY;
-  const yearlySavings = Math.max(0, monthlyAtMonthlyRate * 12 - vehicleCount * PRICE_PER_VEHICLE_YEARLY);
+  const fleetTotal = billingCycle === 'yearly' ? fleetYearly : fleetMonthly;
+  const cycleLabel = billingCycle === 'yearly' ? '/year' : '/month';
+  const shownTotal = billingCycle === 'monthly' && includeRmo ? fleetMonthly + rmoMonthly : fleetTotal;
+  const sliderPct = ((vehicleCount - MIN_VEHICLES) / (MAX_VEHICLES - MIN_VEHICLES)) * 100;
 
-  const features = PLAN_FEATURES;
-  const featuredTestimonial = getFeaturedTestimonial();
+  const trialButtonClass =
+    'block w-full py-4 px-6 rounded-xl bg-[var(--mkt-ink)] hover:bg-slate-800 text-white font-semibold text-base text-center transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2';
 
   return (
-    <div className="marketing-shell">
+    <div className="marketing-shell bg-slate-100">
       <Navbar />
 
-      <div className="mkt-container pt-20 sm:pt-32 pb-12 sm:pb-20">
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 px-2">
-          <p className="mkt-eyebrow mb-4">Pricing</p>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--mkt-ink)] mb-5 leading-tight">
-            Simple fleet software pricing
+      <header className="bg-[var(--mkt-ink)] text-white pt-28 sm:pt-32 pb-24 sm:pb-28">
+        <div className="mkt-container px-4">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
+            {gbp(PRICE_PER_VEHICLE_MONTHLY)} per vehicle, per month
           </h1>
-          <p className="text-lg sm:text-xl text-[var(--mkt-muted)] leading-relaxed">
-            £8 per vehicle per month for fleet checks. Optional Road Movement Orders add-on at £
-            {RMO_PRICE_PER_VEHICLE_MONTHLY} per vehicle per month. Minimum 2 vehicles. Annual fleet
-            billing is £84 per vehicle per year, paid upfront.
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[var(--mkt-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[var(--brand-blue)]" aria-hidden />
-              Monthly: no long-term contract
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Truck className="h-4 w-4 text-[var(--brand-blue)]" aria-hidden />
-              Fleet-focused workflow
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-[var(--brand-blue)]" aria-hidden />
-              14-day free trial
-            </span>
-          </div>
-
-          <p className="text-sm text-[var(--mkt-muted)] mt-3">
-            Already subscribed? Managers can open the billing portal from the dashboard subscription page.
+          <p className="mt-3 max-w-2xl text-base sm:text-lg text-slate-300">
+            Walkaround checks, defects and MOT reminders. Unlimited users, {MIN_VEHICLES} vehicle minimum.
           </p>
         </div>
+      </header>
 
-        <div className="max-w-6xl mx-auto">
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed text-center max-w-2xl mx-auto mb-10 px-2">
-            {PRICING_ROI_PARAGRAPH}
-          </p>
-
-          {featuredTestimonial && (
-            <div className="max-w-2xl mx-auto mb-10">
-              <TestimonialQuote testimonial={featuredTestimonial} />
-            </div>
-          )}
-
-          <div className="max-w-xl mx-auto space-y-6 mb-8">
-            {/* Fleet pricing */}
-            <div className="relative bg-white rounded-2xl p-6 sm:p-10 border border-[var(--mkt-border)] shadow-[0_16px_40px_rgba(10,22,40,0.08)] ring-1 ring-[var(--brand-blue)]/25">
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 max-w-[calc(100%-1.5rem)]">
-                <span className="block bg-[var(--brand-blue)] text-white px-3 sm:px-5 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg text-center leading-snug">
-                  Fleet — all features included
-                </span>
-              </div>
-
-              {/* Billing cycle toggle */}
-              <div className="mt-4 mb-6 flex justify-center">
-                <div
-                  role="tablist"
-                  aria-label="Billing cycle"
-                  className="inline-flex items-center rounded-full bg-white/5 p-1 border border-slate-200"
+      <div className="mkt-container px-4 -mt-16 sm:-mt-20 pb-16">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_40px_rgba(10,22,40,0.08)]">
+          <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)]">
+            <div className="p-6 sm:p-8">
+              <div
+                role="tablist"
+                aria-label="Billing cycle"
+                className="inline-flex items-center rounded-full bg-slate-100 p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={billingCycle === 'monthly'}
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`px-4 py-1.5 text-sm font-semibold rounded-full ${
+                    billingCycle === 'monthly' ? 'bg-[var(--mkt-ink)] text-white' : 'text-slate-600'
+                  }`}
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={billingCycle === 'monthly'}
-                    onClick={() => setBillingCycle('monthly')}
-                    className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all ${
-                      billingCycle === 'monthly'
-                        ? 'bg-blue-500 text-white shadow'
-                        : 'text-slate-500 hover:text-slate-700'
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={billingCycle === 'yearly'}
+                  onClick={() => setBillingCycle('yearly')}
+                  className={`px-4 py-1.5 text-sm font-semibold rounded-full inline-flex items-center gap-2 ${
+                    billingCycle === 'yearly' ? 'bg-[var(--mkt-ink)] text-white' : 'text-slate-600'
+                  }`}
+                >
+                  Annual
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      billingCycle === 'yearly' ? 'bg-white text-slate-900' : 'bg-slate-200 text-slate-700'
                     }`}
                   >
-                    Monthly
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={billingCycle === 'yearly'}
-                    onClick={() => setBillingCycle('yearly')}
-                    className={`px-4 py-1.5 text-sm font-semibold rounded-full transition-all inline-flex items-center gap-1.5 ${
-                      billingCycle === 'yearly'
-                        ? 'bg-blue-500 text-white shadow'
-                        : 'text-slate-500 hover:text-slate-700'
-                    }`}
-                  >
-                    Annual
-                    <span
-                      className={`text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded-full ${
-                        billingCycle === 'yearly'
-                          ? 'bg-white text-emerald-800'
-                          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                    }`}
-                    >
-                      Save 12.5%
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Price display */}
-              <div className="text-center mb-8 mt-2">
-                <p className="text-slate-900 font-semibold mb-4 max-w-md mx-auto">
-                  Unlimited team members — no per-user fee. Manager access included.
-                </p>
-                <div className="flex items-end justify-center gap-1 mb-1">
-                  <span className="text-5xl sm:text-6xl font-bold text-slate-900 transition-all duration-200">
-                    £{displayedTotal.toFixed(0)}
+                    save 12.5%
                   </span>
-                  <span className="text-slate-500 text-lg mb-2">{cycleLabel}</span>
-                </div>
-                <p className="text-slate-500 text-sm">
-                  {billingCycle === 'yearly' ? (
-                    <>
-                      £{PRICE_PER_VEHICLE_YEARLY} per vehicle per year &times; {vehicleCount} vehicle
-                      {vehicleCount !== 1 ? 's' : ''}
-                      <span className="text-emerald-700 font-medium">
-                        {' '}
-                        · £{monthlyEquivalent.toFixed(2)}/month equivalent
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      £{PRICE_PER_VEHICLE_MONTHLY} per vehicle &times; {vehicleCount} vehicle
-                      {vehicleCount !== 1 ? 's' : ''}
-                    </>
-                  )}
-                </p>
-                {billingCycle === 'yearly' && yearlySavings > 0 && (
-                  <p className="text-emerald-700 text-sm font-medium mt-1">
-                    You save £{yearlySavings.toFixed(0)} per year vs monthly billing.
-                  </p>
-                )}
+                </button>
               </div>
 
-              {/* Slider */}
-              <div className="mb-8">
-                <div className="flex justify-between text-sm text-slate-500 mb-3">
-                  <span>Vehicles</span>
-                  <span className="text-slate-900 font-semibold">{vehicleCount}</span>
+              <div className="mt-8">
+                <div className="mb-3 flex items-center justify-between text-sm">
+                  <span className="font-semibold text-slate-900">How many vehicles? {vehicleCount}</span>
                 </div>
                 <input
                   type="range"
@@ -203,340 +127,235 @@ export default function PricingPageClient({ trialCta }: { trialCta: ReactNode })
                   step={1}
                   value={vehicleCount}
                   onChange={(e) => setVehicleCount(Number(e.target.value))}
-                  className="w-full h-3 rounded-full appearance-none cursor-pointer accent-blue-500 [&::-webkit-slider-runnable-track]:h-3 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:relative [&::-webkit-slider-thumb]:-mt-0.5 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-500 [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(15,23,42,0.35)] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-track]:h-3 [&::-moz-range-track]:rounded-full [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-blue-500 [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:box-border"
+                  className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[var(--mkt-ink)]"
                   style={{
-                    background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${((vehicleCount - MIN_VEHICLES) / (MAX_VEHICLES - MIN_VEHICLES)) * 100}%, #cbd5e1 ${((vehicleCount - MIN_VEHICLES) / (MAX_VEHICLES - MIN_VEHICLES)) * 100}%, #cbd5e1 100%)`,
+                    background: `linear-gradient(to right, var(--mkt-ink) 0%, var(--mkt-ink) ${sliderPct}%, #e2e8f0 ${sliderPct}%, #e2e8f0 100%)`,
                   }}
                   aria-label="Number of vehicles"
+                  aria-valuemin={MIN_VEHICLES}
+                  aria-valuemax={MAX_VEHICLES}
+                  aria-valuenow={vehicleCount}
                 />
-                <div className="flex justify-between text-xs text-slate-500 mt-2">
-                  <span>{MIN_VEHICLES} min</span>
-                  <span>{MAX_VEHICLES}+</span>
+                <div className="mt-2 flex justify-between text-xs text-slate-500">
+                  <span>{MIN_VEHICLES} minimum</span>
+                  <span>{MAX_VEHICLES}</span>
                 </div>
                 {vehicleCount >= MAX_VEHICLES && (
-                  <p className="text-center text-sm text-[var(--brand-blue)] mt-2">
+                  <p className="mt-2 text-sm text-slate-600">
                     Need more than {MAX_VEHICLES} vehicles?{' '}
-                    <Link href="/contact/" className="underline hover:text-blue-700">
+                    <Link href="/contact/" className="underline">
                       Contact us
                     </Link>{' '}
-                    for a custom quote.
+                    for a quote.
                   </p>
                 )}
               </div>
 
-              {/* Clear breakdown */}
-              <div className="mb-8 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-                <div className="flex items-center justify-between gap-3 text-slate-700">
-                  <span>Fleet checks</span>
-                  <span className="font-semibold text-slate-900 tabular-nums">
-                    £{fleetTotal}
-                    {cycleLabel}
+              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4">
+                <input
+                  type="checkbox"
+                  checked={includeRmo}
+                  onChange={(e) => setIncludeRmo(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-slate-300"
+                />
+                <span>
+                  <span className="block font-medium text-slate-900">
+                    Add Road Movement Orders, {gbp(RMO_PRICE_PER_VEHICLE_MONTHLY)} per vehicle a month
                   </span>
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-3 text-slate-700">
-                  <span>Road Movement Orders</span>
-                  <span className="font-medium text-slate-500">Optional · £{rmoMonthly}/month</span>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200 pt-3 text-slate-900">
-                  <span className="font-semibold">Estimate</span>
-                  <span className="font-bold tabular-nums">
-                    £{displayedTotal.toFixed(0)}
-                    {cycleLabel}
+                  <span className="mt-1 block text-sm text-slate-500">
+                    Optional.{' '}
+                    <a href="#road-movement-orders" className="underline underline-offset-2">
+                      What&apos;s this?
+                    </a>
                   </span>
-                </div>
-              </div>
+                </span>
+              </label>
+            </div>
 
-              {trialCta}
-              <p className="text-center text-slate-600 text-xs mt-2">
-                Already have an account?{' '}
-                <Link
-                  href="/dashboard/subscription/"
-                  className="text-[var(--brand-blue)] underline underline-offset-2"
-                >
+            <div className="border-t border-slate-200 bg-slate-50 p-6 sm:p-8 lg:border-l lg:border-t-0">
+              <p className="text-sm font-medium text-slate-500">Your price</p>
+              <p className="mt-2 flex items-end gap-1 text-slate-900">
+                <span className="text-5xl font-bold tracking-tight">{gbp(shownTotal)}</span>
+                <span className="mb-1 text-lg text-slate-500">{cycleLabel}</span>
+              </p>
+              <p className="mt-2 text-sm text-slate-600">
+                {vehicleCount} vehicles &times; {gbp(billingCycle === 'yearly' ? PRICE_PER_VEHICLE_YEARLY : PRICE_PER_VEHICLE_MONTHLY)}
+                {billingCycle === 'yearly' ? ' per year' : ''}
+              </p>
+              {includeRmo && billingCycle === 'monthly' && (
+                <p className="mt-1 text-sm text-slate-600">
+                  {gbp(fleetMonthly)} fleet + {gbp(rmoMonthly)} Road Movement Orders
+                </p>
+              )}
+              {includeRmo && billingCycle === 'yearly' && (
+                <p className="mt-1 text-sm text-slate-600">
+                  Plus {gbp(rmoMonthly)}/month for Road Movement Orders. That add-on stays monthly.
+                </p>
+              )}
+
+              <div className="mt-6">
+                {React.isValidElement(trialCta)
+                  ? React.cloneElement(trialCta as React.ReactElement<{ className?: string }>, {
+                      className: trialButtonClass,
+                    })
+                  : trialCta}
+              </div>
+              <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
+                No card needed. Cancel any time on monthly.
+              </p>
+              {includeRmo && (
+                <p className="mt-2 text-center text-xs leading-relaxed text-slate-500">
+                  The trial is still free. Add Road Movement Orders from Subscription and it is free until the fleet trial ends.
+                </p>
+              )}
+              <p className="mt-3 text-center text-xs text-slate-600">
+                <Link href="/dashboard/subscription/" className="underline underline-offset-2">
                   Log in to subscribe
                 </Link>{' '}
-                (£{fleetTotal}
-                {cycleLabel} for {vehicleCount} vehicle{vehicleCount !== 1 ? 's' : ''}
-                ).
+                ({gbp(fleetTotal)}
+                {cycleLabel} for {vehicleCount} vehicles). Road Movement Orders is added after you subscribe, from Subscription.
               </p>
-
-              <p className="text-center text-slate-600 text-xs mt-3">
-                {billingCycle === 'yearly' ? (
-                  <>
-                    New companies receive a 14-day free trial &bull; 12-month term, paid upfront &bull;
-                    Cancel renewal anytime
-                  </>
-                ) : (
-                  <>New companies receive a 14-day free trial &bull; Cancel anytime &bull; No long-term contract</>
-                )}
-              </p>
-
-              {/* Features */}
-              <div className="mt-8 pt-8 border-t border-slate-200">
-                <p className="text-slate-500 text-sm font-medium mb-4">Included with every subscription:</p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4">
-                  {features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span className="text-slate-600 text-sm leading-relaxed">{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-5">
-                  <AppStoreBadge analyticsLocation="pricing" />
-                </div>
-                <p className="mt-4 text-xs text-slate-600 leading-relaxed">
-                  Built for fleet operations: inspections, defects, MOT/tax visibility, and manager
-                  reporting in one plan.
-                </p>
-              </div>
             </div>
-
-            {/* Optional Road Movement Orders */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[var(--mkt-border)] shadow-[0_12px_28px_rgba(10,22,40,0.06)]">
-              <div className="flex items-start gap-3 mb-4">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--mkt-muted-surface)] text-[var(--brand-blue)]">
-                  <Route className="h-5 w-5" aria-hidden />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Optional add-on
-                  </p>
-                  <h2 className="text-xl font-bold text-slate-900 mt-1">Road Movement Orders</h2>
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-600 leading-relaxed mb-5">
-                Separate from daily vehicle checks. Managers create orders; drivers complete a staged
-                collection-to-handover flow. Turn it on only if you need it — cancel anytime without
-                changing your fleet plan.
-              </p>
-
-              <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
-                <div>
-                  <p className="text-3xl font-bold text-slate-900">
-                    £{RMO_PRICE_PER_VEHICLE_MONTHLY}
-                    <span className="text-base font-semibold text-slate-500"> / vehicle / month</span>
-                  </p>
-                  <p className="text-sm text-slate-500 mt-1">
-                    For {vehicleCount} vehicle{vehicleCount !== 1 ? 's' : ''}: £{rmoMonthly}/month on top
-                    of fleet
-                  </p>
-                </div>
-              </div>
-
-              <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 leading-relaxed mb-5">
-                During the free trial, add it on{' '}
-                <Link href="/dashboard/subscription/" className="text-[var(--brand-blue)] underline underline-offset-2">
-                  Subscription
-                </Link>{' '}
-                and it ends the same day as the fleet trial, with no charge. After you subscribe, the same button adds it at £15 per vehicle per month.
-              </p>
-
-              <ul className="space-y-2 mb-5">
-                {RMO_FEATURES.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span className="text-sm text-slate-600 leading-relaxed">{f}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                <Link
-                  href="/features/delivery/"
-                  className="font-medium text-[var(--brand-blue)] underline underline-offset-4 hover:text-blue-700"
-                >
-                  How Road Movement Orders works
-                </Link>
-                <Link
-                  href="/subscription-terms/"
-                  className="font-medium text-[var(--brand-blue)] underline underline-offset-4 hover:text-blue-700"
-                >
-                  Add-on terms (Section 4A)
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="max-w-xl mx-auto">
-            <BillingReassuranceStrip />
-          </div>
-
-          {/* Subscription Terms summary — full legal text at /subscription-terms */}
-          <div className="mt-8 bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 text-left">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5 pb-5 border-b border-slate-200">
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">Subscription Terms</h2>
-                <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-                  Key billing points for business subscriptions. This summary does not replace the full
-                  terms.
-                </p>
-              </div>
-              <Link
-                href="/subscription-terms/"
-                className="shrink-0 text-sm font-medium text-[var(--brand-blue)] hover:text-blue-700 underline underline-offset-4"
-              >
-                Read full terms
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-sm text-slate-600">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 mb-3">
-                  Pricing
-                </p>
-                <ul className="space-y-2.5">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Fleet: £{PRICE_PER_VEHICLE_MONTHLY} per vehicle / month, or £
-                      {PRICE_PER_VEHICLE_YEARLY} per vehicle / year (paid upfront).
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Minimum {MIN_VEHICLES} vehicles (£{MIN_VEHICLES * PRICE_PER_VEHICLE_MONTHLY}
-                      /month or £{MIN_VEHICLES * PRICE_PER_VEHICLE_YEARLY}/year).
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Optional Road Movement Orders: £{RMO_PRICE_PER_VEHICLE_MONTHLY} per vehicle /
-                      month on top of fleet. Quantity matches your vehicle slots. See{' '}
-                      <Link href="/features/delivery/" className="text-[var(--brand-blue)] underline">
-                        Road Movement Orders
-                      </Link>
-                      .
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 mb-3">
-                  Billing &amp; changes
-                </p>
-                <ul className="space-y-2.5">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Subscriptions auto-renew via Stripe unless cancelled before the next renewal date.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Vehicle quantity changes are made via the billing portal or support and take
-                      effect from the next billing cycle (current period is not re-prorated).
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      If Road Movement Orders is active, quantity changes update both the fleet line and
-                      the add-on line so they stay matched.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Failed renewal payments may lead to suspension of access until payment is resolved.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 mb-3">
-                  Trial
-                </p>
-                <ul className="space-y-2.5">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      New companies get a 14-day free trial of fleet features. No card required to start.
-                      The trial ends automatically; a paid subscription is required to continue.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      During the 14-day fleet trial you can turn Road Movement Orders on from Subscription.
-                      It ends the same day as the fleet trial, with no charge.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 mb-3">
-                  Cancellation &amp; refunds
-                </p>
-                <ul className="space-y-2.5">
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      <strong className="font-semibold text-slate-800">Monthly:</strong> cancel anytime
-                      from the billing portal. Access continues until the end of the paid month. No
-                      long-term contract.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      <strong className="font-semibold text-slate-800">Annual:</strong> 12-month term paid
-                      upfront. You may cancel renewal anytime; unused months within the paid year are not
-                      refunded.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Cancelling Road Movement Orders does not cancel your fleet subscription.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)] shrink-0" aria-hidden />
-                    <span>
-                      Fees already paid are non-refundable except where required by law or where we have
-                      materially failed to provide the service.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <p className="mt-6 pt-5 border-t border-slate-200 text-xs text-slate-500 leading-relaxed">
-              Fleet Track PRO is sold for business use. These points should be read with our{' '}
-              <Link href="/subscription-terms/" className="text-[var(--brand-blue)] hover:underline">
-                Subscription Terms
-              </Link>
-              ,{' '}
-              <Link href="/terms/" className="text-[var(--brand-blue)] hover:underline">
-                Terms and Conditions
-              </Link>
-              , and{' '}
-              <Link href="/privacy/" className="text-[var(--brand-blue)] hover:underline">
-                Privacy Policy
-              </Link>
-              .
-            </p>
-          </div>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-500">
-              New to Fleet Track PRO?{' '}
-              <Link href="/contact/" className="text-[var(--brand-blue)] hover:underline">
-                Get in touch
-              </Link>{' '}
-              and we&apos;ll help you get set up.
-            </p>
           </div>
         </div>
+
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold text-slate-900">Everything&apos;s included</h2>
+          <ul className="mt-6 grid gap-x-8 gap-y-4 border-t border-slate-200 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+            {INCLUDED.map((item) => (
+              <li key={item} className="text-sm text-slate-700">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-8 rounded-2xl border border-slate-300 bg-white p-6">
+          <h2 className="text-lg font-bold text-slate-900">Bespoke templates, same price</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            Need checks built around your own vehicles? We can create templates for you. Still just{' '}
+            {gbp(PRICE_PER_VEHICLE_MONTHLY)} per vehicle a month.{' '}
+            <Link href="/contact/" className="underline underline-offset-2">
+              Contact us
+            </Link>
+            .
+          </p>
+        </section>
+
+        <section id="road-movement-orders" className="mt-8 scroll-mt-28 rounded-2xl border border-slate-300 bg-white p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Optional add-on</p>
+              <h2 className="mt-1 text-2xl font-bold text-slate-900">Road Movement Orders</h2>
+            </div>
+            <p className="text-sm font-semibold text-slate-900">
+              {gbp(RMO_PRICE_PER_VEHICLE_MONTHLY)} per vehicle / month
+            </p>
+          </div>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-600">
+            Send a driver a vehicle movement job and see it through from collection to handover, with photos and timestamps as proof.
+          </p>
+          <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+            {RMO_STEPS.map((step, index) => (
+              <li key={step.title}>
+                <p className="font-semibold text-slate-900">
+                  {index + 1}. {step.title}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 text-sm leading-relaxed text-slate-600">
+            Add or cancel it without changing your fleet plan. Free during your fleet trial.{' '}
+            <Link href="/features/delivery/" className="underline underline-offset-2">
+              How it works
+            </Link>
+            {' · '}
+            <Link href="/subscription-terms/" className="underline underline-offset-2">
+              Add-on terms
+            </Link>
+          </p>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold text-slate-900">What it costs for your fleet</h2>
+          <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+            <table className="min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Fleet size</th>
+                  <th className="px-4 py-3 font-medium">Monthly</th>
+                  <th className="px-4 py-3 font-medium">Annual (paid upfront)</th>
+                  <th className="px-4 py-3 font-medium">Road Movement Orders, per month</th>
+                  <th className="px-4 py-3 font-medium">Monthly total with add-on</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXAMPLE_FLEETS.map((count) => {
+                  const fleetMonth = count * PRICE_PER_VEHICLE_MONTHLY;
+                  const rmoMonth = count * RMO_PRICE_PER_VEHICLE_MONTHLY;
+                  return (
+                    <tr key={count} className="border-b border-slate-100 last:border-0">
+                      <td className="px-4 py-3 font-medium text-slate-900">{count} vehicles</td>
+                      <td className="px-4 py-3 text-slate-700">{gbp(fleetMonth)}</td>
+                      <td className="px-4 py-3 text-slate-700">{gbp(count * PRICE_PER_VEHICLE_YEARLY)}</td>
+                      <td className="px-4 py-3 text-slate-700">+{gbp(rmoMonth)}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">{gbp(fleetMonth + rmoMonth)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold text-slate-900">Billing questions</h2>
+          <div className="mt-6 grid gap-8 sm:grid-cols-2">
+            <div>
+              <h3 className="font-semibold text-slate-900">Do I need a card for the trial?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                No. 14 days free, and you only pay if you subscribe.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">Can I cancel?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Monthly plans cancel any time. Annual is paid upfront; you can switch off renewal, but unused months are not refunded.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">Can I change vehicle numbers?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Yes, from the billing portal or support. It applies from the next billing cycle. If Road Movement Orders is on, both lines stay matched.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">Is there a per-user fee?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">No. You pay per vehicle only.</p>
+            </div>
+          </div>
+          <p className="mt-6 text-sm">
+            <Link href="/subscription-terms/" className="underline underline-offset-2">
+              Read the full subscription terms
+            </Link>
+          </p>
+        </section>
       </div>
+
+      <section className="bg-[var(--mkt-ink)] text-white">
+        <div className="mkt-container flex flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center">
+          <p className="text-lg font-semibold">Try it on your own vehicles for 14 days</p>
+          <div className="w-full sm:w-auto sm:min-w-56">
+            {React.isValidElement(trialCta)
+              ? React.cloneElement(trialCta as React.ReactElement<{ className?: string }>, {
+                  className:
+                    'block w-full rounded-xl bg-white px-6 py-3 text-center font-semibold text-slate-900 hover:bg-slate-100',
+                })
+              : trialCta}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
